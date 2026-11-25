@@ -184,21 +184,18 @@ ErrorCode ScaleElement::m_putIntoEffect(const Suggestor::Suggestion& suggestion)
         *m_associatedScale = Scale(*suggestion.scaleData);
     }
 
-    if(suggestion.scaleData->above.compare(m_associatedScale->m_Data().above) != 0 || suggestion.scaleData->below.compare(m_associatedScale->m_Data().below) != 0){//The suggestion is for a different scale
+    if(suggestion.target != m_id){//The suggestion is for a different scale
         return ErrorCode::NOTHING_HAPPENED;
     }
-    if(suggestion.scaleData->selection == m_associatedScale->m_Data().selection){
+    if(*suggestion.scaleSelection == m_associatedScale->m_Data().selection){
         return ErrorCode::NOTHING_HAPPENED;
     }
     if(m_associatedScale->m_Data().state == State::COMMITTED){
         //If the scale was already committed, it shall not further be altered. 
         return ErrorCode::NOTHING_HAPPENED;
     }
-    if(suggestion.scaleData->state == State::COMMITTED){//I do not intend to commit this way.
-        throw std::logic_error("Commits should come from a scale value COMMIT");
-    }
-    if(suggestion.scaleData->selection != m_associatedScale->m_Data().selection){
-        ErrorHandling::checkForErrorStandardHierarchy(m_handleScaleValueSuggestion(suggestion.scaleData->selection), error);
+    if(*suggestion.scaleSelection != m_associatedScale->m_Data().selection){
+        ErrorHandling::checkForErrorStandardHierarchy(m_handleScaleValueSuggestion(*suggestion.scaleSelection), error);
     }
     //Refresh the buttons' activeness
     if(error == ErrorCode::SUCCESS)
@@ -244,30 +241,14 @@ bool ScaleElement::m_showHoveredState(){
 }
 
 bool ScaleElement::m_isRelevant(const Suggestor::Suggestion& suggestion){
-    if(!suggestion.scaleData)
+    if(!suggestion.scaleData && !suggestion.scaleSelection)
         return false;
     //Determine what actually changed
-
     if(suggestion.radicality == Suggestor::Suggestion::Radicality::NOTHING_AT_ALL){
         return false;
     }
-
-    if(suggestion.radicality == Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY){
-        return suggestion.scaleData->coincidesWith(m_associatedScale->m_Data(), false);
-    }
-
-    if(suggestion.radicality == Suggestor::Suggestion::Radicality::FULL_CHANGE){
-        ScaleElement* targetScaleElement = dynamic_cast<ScaleElement*>(suggestion.target);
-        if(targetScaleElement){
-            if(targetScaleElement->m_associatedScale == m_associatedScale){
-                if(suggestion.scaleData->coincidesWith(m_associatedScale->m_Data())){
-                    return false;
-                }
-                else{//Change the entire scale
-                    return true;
-                }
-            }
-        }
+    if(suggestion.scaleSelection || suggestion.scaleData){
+        return suggestion.target == m_id;
     }
     return false;
 }

@@ -14,6 +14,7 @@ public:
     enum{POSITION_UNDEFINED = -2000};
     enum Longevity{PERMANENT, ONE_ROUND_LONG};
 protected: 
+    ObjectData::GameObjectID m_id = ObjectData::GameObjectID::DUMMY_GAME_OBJECT_ID;
     Longevity m_longevity = ONE_ROUND_LONG;
     int m_x = POSITION_UNDEFINED;
     int m_y = POSITION_UNDEFINED;
@@ -47,6 +48,8 @@ public:
     ErrorCode m_updateDisplaying(); //This redirects to the displaying supporter's m_updateDisplaying().
     Longevity m_Longevity(){return m_longevity;}
     void m_setLongevity(Longevity longevity){m_longevity = longevity;}
+    void m_setID(ObjectData::GameObjectID id){m_id = id;}
+    ObjectData::GameObjectID m_ID(){return m_id;}
 
     friend class Player;
 

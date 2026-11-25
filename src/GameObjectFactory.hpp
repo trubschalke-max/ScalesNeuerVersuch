@@ -34,6 +34,7 @@ public:
     };
 private:
     GameObject* m_createGameObjectRaw(const Recipe& recipe); //Creates a game object based on the provided recipe. 
+    ObjectData::GameObjectID m_nextGameObjectID = static_cast<ObjectData::GameObjectID>(static_cast<int>(ObjectData::GameObjectID::NO_GAME_OBJECT_ID) + 1);
 public:
     GameObject* m_createGameObject(const Recipe& recipe); //Creates a game object based on the provided recipe, with additional checks and handling. 
 static GameObjectFactory* getInstance(); //Returns the singleton instance of the factory.

@@ -15,8 +15,14 @@ class ScaleSet //From now on, this class will manage a collection of Scale objec
 public:
     enum ScaleType //Maybe, I have to extend this by further information, like mutability or topics.
     {
-        OPPOSITE, RANDOM_PAIR
+        RANDOM_PAIR, OPPOSITE
     };
+    enum class Topic
+    {
+        GENERAL = 0, OPPOSITES = 1
+    };
+    static Topic toTopic(ScaleType type);
+    static bool isPairType(ScaleType type); // Returns true if the associated word pool contains pairs of words
     struct ScaleRecipe{
         ScaleType type;
         ObjectData::ScaleValue maxValue;
@@ -40,9 +46,11 @@ private:
     std::vector<Scale*> m_rawScales;
 
 public:
-    ScaleSet();
+    ScaleSet(std::vector<std::unique_ptr<Scale>>&& scales);
     ~ScaleSet();
     const std::vector<Scale*>& m_getRawScales() const { return m_rawScales; }
 };
+
+std::string toString(ScaleSet::Topic topic);//The standard string representation for ScaleSet topics. Normally, this will return a string like "SCALETopicGeneral" or "SCALETopicOpposites".
 
 #endif

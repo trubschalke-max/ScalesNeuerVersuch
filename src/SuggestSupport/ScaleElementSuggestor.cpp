@@ -39,17 +39,19 @@ Suggestor::Suggestion ScaleElementSuggestor::m_suggestForRelevantEvent(const SDL
 
 Suggestor::Suggestion ScaleElementSuggestor::m_suggestForSelection(ScaleData oldData, ObjectData::ScaleValue selection){
     Scale* scale = m_scaleElement->m_associatedScale;
+    ScaleValue newSelection;
     ObjectData::ScaleData newData = oldData;
     if(selection == scale->m_scaleValueForCommitting()){
-        newData.selection = Svalue::SCALE_COMMIT;
+        newSelection = Svalue::SCALE_COMMIT;
     }
     if(selection == scale->m_scaleValueForUndoing()){
-        newData.selection = Svalue::SCALE_UNDO;
+        newSelection = Svalue::SCALE_UNDO;
     }
     if(scale->m_contains(selection)){
-        newData.selection = selection;
+        newSelection = selection;
     }
     Suggestion whatToReturn;
-    whatToReturn.scaleData = std::make_unique<ObjectData::ScaleData>(newData);
+    whatToReturn.scaleSelection = std::make_unique<ObjectData::ScaleValue>(newSelection);
+    whatToReturn.target = m_scaleElement->m_id;
     return whatToReturn;
 }

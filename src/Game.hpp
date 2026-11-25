@@ -13,7 +13,7 @@
 #include "GameData.hpp"
 #include "GameDataGiver.hpp"
 #include "GuessingDataCreator.hpp"
-
+#include "RandomWordRetriever.hpp"
 
 #pragma once
 
@@ -22,11 +22,11 @@ class Game //The game needs for some kind of logic checker class.
 public:
     enum Continuation{CONTINUE, FINISH_ROUND, FINISH_GAME};
 private:
-
     GameDataGiver m_gameDataGiver;
     std::unique_ptr<GuessingDataCreator> m_guessingDataCreator;
     std::list<std::unique_ptr<Suggestor::Suggestion>> m_suggestionQueue;
     std::unique_ptr<Suggestor::Suggestion> m_tmpSuggestion = nullptr;
+    RandomWordRetriever m_randomWordRetriever;
 
 //std::unique_ptr<Window> m_mainWindow;
     std::unique_ptr<Graphics::Font> m_theFont;
@@ -44,7 +44,7 @@ private:
     ErrorCode m_interpretValidationError(ErrorCode error); //The idea is to determine if the handling should equate to the one of IGNORE_THIS, OK, or some other error code.
     ErrorCode m_handleValidSuggestion(const Suggestor::Suggestion& suggestion); //This will, for now, merely redirect the suggestion to the event handler, as all currently valid valid suggestions are associated to game objects.
     const Suggestor::Suggestion* m_currentSuggestion(); //This either fetches from the queue or from the event handler.
-    
+
     auto& m_RoundHistory(){return m_gameData.roundHistory;}
     public:
     ErrorCode m_simpleTest();
@@ -58,7 +58,9 @@ private:
     ErrorCode m_killGame(){std::cout<<"Game killed"<<std::endl; return ErrorCode::OK;} //In a complete implementation, this would handle cleanup and finalization of the game. 
     ErrorCode m_confirmRoundReadiness(); //Confirms the readiness of the current round.
     ScaleSet::ScaleSetDataRecipe m_generateNextScaleSetDataRecipe(); //This generates a scale set data recipe for the upcoming round. In the future, this might be more complex and involve some kind of game state analysis or player performance tracking.
-    
+    ExplainableSet::ExplainableSetDataRecipe m_generateNextExplainableSetDataRecipe(); //This generates an explainable set data recipe for the upcoming round.
+    ExplainableSet::Topic m_nextExplainableSetTopic(); //Returns the topic for the next explainable set.
+
     const auto& m_Data(){return m_gameData;}
     const Round::RoundData& m_RoundData() const;
     std::vector<ObjectData::PlayerID> m_playerIDs();

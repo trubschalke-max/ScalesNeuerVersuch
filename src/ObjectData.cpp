@@ -58,3 +58,18 @@ ObjectData::Activeness operator&(ObjectData::Activeness a, ObjectData::Activenes
 ObjectData::WordState operator&(ObjectData::WordState a, ObjectData::WordState b){
     return static_cast<ObjectData::WordState>(static_cast<int>(a) & static_cast<int>(b));
 }
+
+ObjectData::GameObjectID operator++(ObjectData::GameObjectID& id, int unused){//Post-increment
+    unused = static_cast<int>(id) + 1;
+    id = static_cast<ObjectData::GameObjectID>(unused);
+    return static_cast<ObjectData::GameObjectID>(unused);
+}
+
+ObjectData::GameObjectID& operator++(ObjectData::GameObjectID& id){//Pre-increment
+    id = static_cast<ObjectData::GameObjectID>(static_cast<int>(id) + 1);
+    return id;
+}
+
+bool isValid(ObjectData::GameObjectID id){
+    return static_cast<int>(id) >= 0;
+}

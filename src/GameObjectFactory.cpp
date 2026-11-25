@@ -47,6 +47,7 @@ GameObject* GameObjectFactory::m_createGameObject(const Recipe& recipe){
         GameObject* obj = m_createGameObjectRaw(recipe);
         if(!obj)
             throw InvalidRecipeException("Failed to create game object");
+        obj->m_setID(m_nextGameObjectID++);
         obj->m_setLongevity(recipe.longevity);
         obj->m_setHandlingMode(recipe.handlingMode);
         return obj;

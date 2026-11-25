@@ -27,33 +27,10 @@ Round::~Round()
 
 }
 
-std::vector<std::string> Round::m_generateExplainableWords(){//For now, a temporary implementation will only provide an increasing sequence of numbers as words.
-    std::vector<std::string> words;
-    for(unsigned short int i = 0; i < m_explainablesCount; ++i){
-        words.push_back("Word" + std::to_string(i+1));
-    }
-    return words;
-}
-
-std::vector<ObjectData::ScaleData> Round::m_generateScaleData(){//For now, a temporary implementation will only provide an increasing sequence of numbers as scale data.
-    std::vector<ScaleData> scaleData;
-    for(unsigned short int i = 0; i < m_scalesCount; ++i){
-        ScaleData item;
-        item.minValue = ScaleValue::SCALE_0;
-        item.maxValue = (ScaleValue)(m_scaleMaxValue);
-        item.selection = ScaleValue::SCALE_NO_VALUE;
-        item.state = ObjectData::State::NOT_READY;
-        item.above = "Above" + std::to_string(i+1);
-        item.below = "Below" + std::to_string(i+1);
-        scaleData.push_back(item);
-    }
-    return scaleData;
-}
-
-ErrorCode Round::m_initRound(GuessingDataCreator* guessingDataCreator){//This function initializes the round by creating the explainable set and scale set. It does not create the players' game objects, which is handled elsewhere.
-    //I need to create the explainable set and the scale set, and then create the recipes for the round elements.
-
-    throw std::runtime_error("Round initialization not implemented yet.");
+ErrorCode Round::m_initGuessingData(GuessingDataCreator* guessingDataCreator){//This function initializes the round by creating the explainable set and scale set. It does not create the players' game objects, which is handled elsewhere. The round data has been initted in the constructor!
+    //Loads the word pools
+    m_roundData->explainableSet = guessingDataCreator->m_createExplainableSet(); //Right now, the round does not know any specifics about the explainablesetrecipe.
+    m_roundData->scaleSet = guessingDataCreator->m_createScaleSet(); //Right now, the round does not know any specifics about the scalesetrecipe.
     return ErrorCode::OK;
 }
 
@@ -75,21 +52,12 @@ ErrorCode Round::m_validate(const Suggestor::Suggestion& suggestion){
     if(suggestion.playerID != PlayerID::PLAYER_NONE && std::find(m_roundData->players.begin(), m_roundData->players.end(), suggestion.playerID) == m_roundData->players.end()){
         return ErrorCode::INVALID_PLAYER_ID;
     }
-
-    if(suggestion.scaleData){
-        if(std::find_if(scales.begin(), scales.end(), [&suggestion](const Scale* sd){ return sd->m_Data().coincidesWith(*suggestion.scaleData, false); }) == scales.end()){//The scale data must belong to a scale that actually exists
-            return ErrorCode::WEIRD_SCALE_DATA; //This is a little oversimplified.
-        }
-        if(suggestion.scaleData->state == ObjectData::State::COMMITTED){
-            return ErrorCode::ALREADY_COMMITTED;
-        }
+    if(suggestion.scaleSelection){
         if(suggestion.playerID != m_roundData->explainingPlayer){
             return ErrorCode::INVALID_PLAYER_FOR_SCALE;
         }
     }
-    if(suggestion.buttonElement){//Currently, I don't have any non-composite button elements in the game, so this should not be present.
-        return ErrorCode::BUTTON_ELEMENT_PRESENT;
-    }
+    //I gave up the protection against ALREADY_COMMITTED for scale selections. That will have to be handled by the ScaleElements themselves.
     if(suggestion.selectedWordValue){
         if(suggestion.playerID != m_roundData->guessingPlayer){
             return ErrorCode::INVALID_PLAYER_FOR_SELECTED_WORD;
@@ -249,7 +217,7 @@ ErrorCode Round::m_reactToSuggestion(const Suggestor::Suggestion& suggestion, Er
         //After a word selection that did not hit the correct explainable, we want to assign the guessing privilege to a different player.
         if(suggestion.selectedWordValue){
             checkForError(m_reactToWordSelection(suggestion), error);
-        } else if(suggestion.scaleData){
+        } else if(suggestion.scaleSelection){
             checkForError(m_reactToScaleModification(suggestion), error);
         }
     }
@@ -289,8 +257,8 @@ ErrorCode Round::m_reactToWordSelection(const Suggestor::Suggestion& suggestion)
 }
 
 ErrorCode Round::m_reactToScaleModification(const Suggestor::Suggestion& suggestion){
-    if(!suggestion.scaleData){
-        throw std::logic_error("No scale data provided in the suggestion.");
+    if(!suggestion.scaleSelection){
+        throw std::logic_error("No scale selection provided in the suggestion.");
     }
     //Currently, nothing happens when a scale modification suggestion is received.
     return ErrorCode::NOTHING_HAPPENED;

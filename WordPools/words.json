@@ -1,411 +1,421 @@
 {
     "wordPools": {
-        "examplePairPool": {
+        "SCALETopicOpposites": {
             "words": [
                 [
-                    "exampleWord0",
-                    "exampleWord1"
+                    "oppositeWord0",
+                    "oppositeWord1"
                 ],
                 [
-                    "exampleWord1",
-                    "exampleWord2"
+                    "oppositeWord1",
+                    "oppositeWord2"
                 ],
                 [
-                    "exampleWord2",
-                    "exampleWord3"
+                    "oppositeWord2",
+                    "oppositeWord3"
                 ],
                 [
-                    "exampleWord3",
-                    "exampleWord4"
+                    "oppositeWord3",
+                    "oppositeWord4"
                 ],
                 [
-                    "exampleWord4",
-                    "exampleWord5"
+                    "oppositeWord4",
+                    "oppositeWord5"
                 ],
                 [
-                    "exampleWord5",
-                    "exampleWord6"
+                    "oppositeWord5",
+                    "oppositeWord6"
                 ],
                 [
-                    "exampleWord6",
-                    "exampleWord7"
+                    "oppositeWord6",
+                    "oppositeWord7"
                 ],
                 [
-                    "exampleWord7",
-                    "exampleWord8"
+                    "oppositeWord7",
+                    "oppositeWord8"
                 ],
                 [
-                    "exampleWord8",
-                    "exampleWord9"
+                    "oppositeWord8",
+                    "oppositeWord9"
                 ],
                 [
-                    "exampleWord9",
-                    "exampleWord10"
+                    "oppositeWord9",
+                    "oppositeWord10"
                 ],
                 [
-                    "exampleWord10",
-                    "exampleWord11"
+                    "oppositeWord10",
+                    "oppositeWord11"
                 ],
                 [
-                    "exampleWord11",
-                    "exampleWord12"
+                    "oppositeWord11",
+                    "oppositeWord12"
                 ],
                 [
-                    "exampleWord12",
-                    "exampleWord13"
+                    "oppositeWord12",
+                    "oppositeWord13"
                 ],
                 [
-                    "exampleWord13",
-                    "exampleWord14"
+                    "oppositeWord13",
+                    "oppositeWord14"
                 ],
                 [
-                    "exampleWord14",
-                    "exampleWord15"
+                    "oppositeWord14",
+                    "oppositeWord15"
                 ],
                 [
-                    "exampleWord15",
-                    "exampleWord16"
+                    "oppositeWord15",
+                    "oppositeWord16"
                 ],
                 [
-                    "exampleWord16",
-                    "exampleWord17"
+                    "oppositeWord16",
+                    "oppositeWord17"
                 ],
                 [
-                    "exampleWord17",
-                    "exampleWord18"
+                    "oppositeWord17",
+                    "oppositeWord18"
                 ],
                 [
-                    "exampleWord18",
-                    "exampleWord19"
+                    "oppositeWord18",
+                    "oppositeWord19"
                 ],
                 [
-                    "exampleWord19",
-                    "exampleWord20"
+                    "oppositeWord19",
+                    "oppositeWord20"
                 ],
                 [
-                    "exampleWord20",
-                    "exampleWord21"
+                    "oppositeWord20",
+                    "oppositeWord21"
                 ],
                 [
-                    "exampleWord21",
-                    "exampleWord22"
+                    "oppositeWord21",
+                    "oppositeWord22"
                 ],
                 [
-                    "exampleWord22",
-                    "exampleWord23"
+                    "oppositeWord22",
+                    "oppositeWord23"
                 ],
                 [
-                    "exampleWord23",
-                    "exampleWord24"
+                    "oppositeWord23",
+                    "oppositeWord24"
                 ],
                 [
-                    "exampleWord24",
-                    "exampleWord25"
+                    "oppositeWord24",
+                    "oppositeWord25"
                 ],
                 [
-                    "exampleWord25",
-                    "exampleWord26"
+                    "oppositeWord25",
+                    "oppositeWord26"
                 ],
                 [
-                    "exampleWord26",
-                    "exampleWord27"
+                    "oppositeWord26",
+                    "oppositeWord27"
                 ],
                 [
-                    "exampleWord27",
-                    "exampleWord28"
+                    "oppositeWord27",
+                    "oppositeWord28"
                 ],
                 [
-                    "exampleWord28",
-                    "exampleWord29"
+                    "oppositeWord28",
+                    "oppositeWord29"
                 ],
                 [
-                    "exampleWord29",
-                    "exampleWord30"
+                    "oppositeWord29",
+                    "oppositeWord30"
                 ],
                 [
-                    "exampleWord30",
-                    "exampleWord31"
+                    "oppositeWord30",
+                    "oppositeWord31"
                 ],
                 [
-                    "exampleWord31",
-                    "exampleWord32"
+                    "oppositeWord31",
+                    "oppositeWord32"
                 ],
                 [
-                    "exampleWord32",
-                    "exampleWord33"
+                    "oppositeWord32",
+                    "oppositeWord33"
                 ],
                 [
-                    "exampleWord33",
-                    "exampleWord34"
+                    "oppositeWord33",
+                    "oppositeWord34"
                 ],
                 [
-                    "exampleWord34",
-                    "exampleWord35"
+                    "oppositeWord34",
+                    "oppositeWord35"
                 ],
                 [
-                    "exampleWord35",
-                    "exampleWord36"
+                    "oppositeWord35",
+                    "oppositeWord36"
                 ],
                 [
-                    "exampleWord36",
-                    "exampleWord37"
+                    "oppositeWord36",
+                    "oppositeWord37"
                 ],
                 [
-                    "exampleWord37",
-                    "exampleWord38"
+                    "oppositeWord37",
+                    "oppositeWord38"
                 ],
                 [
-                    "exampleWord38",
-                    "exampleWord39"
+                    "oppositeWord38",
+                    "oppositeWord39"
                 ],
                 [
-                    "exampleWord39",
-                    "exampleWord40"
+                    "oppositeWord39",
+                    "oppositeWord40"
                 ],
                 [
-                    "exampleWord40",
-                    "exampleWord41"
+                    "oppositeWord40",
+                    "oppositeWord41"
                 ],
                 [
-                    "exampleWord41",
-                    "exampleWord42"
+                    "oppositeWord41",
+                    "oppositeWord42"
                 ],
                 [
-                    "exampleWord42",
-                    "exampleWord43"
+                    "oppositeWord42",
+                    "oppositeWord43"
                 ],
                 [
-                    "exampleWord43",
-                    "exampleWord44"
+                    "oppositeWord43",
+                    "oppositeWord44"
                 ],
                 [
-                    "exampleWord44",
-                    "exampleWord45"
+                    "oppositeWord44",
+                    "oppositeWord45"
                 ],
                 [
-                    "exampleWord45",
-                    "exampleWord46"
+                    "oppositeWord45",
+                    "oppositeWord46"
                 ],
                 [
-                    "exampleWord46",
-                    "exampleWord47"
+                    "oppositeWord46",
+                    "oppositeWord47"
                 ],
                 [
-                    "exampleWord47",
-                    "exampleWord48"
+                    "oppositeWord47",
+                    "oppositeWord48"
                 ],
                 [
-                    "exampleWord48",
-                    "exampleWord49"
+                    "oppositeWord48",
+                    "oppositeWord49"
                 ],
                 [
-                    "exampleWord49",
-                    "exampleWord0"
-                ],
-                [
-                    "exampleWord0",
-                    "exampleWord1"
-                ],
-                [
-                    "exampleWord1",
-                    "exampleWord2"
-                ],
-                [
-                    "exampleWord2",
-                    "exampleWord3"
-                ],
-                [
-                    "exampleWord3",
-                    "exampleWord4"
-                ],
-                [
-                    "exampleWord4",
-                    "exampleWord5"
-                ],
-                [
-                    "exampleWord5",
-                    "exampleWord6"
-                ],
-                [
-                    "exampleWord6",
-                    "exampleWord7"
-                ],
-                [
-                    "exampleWord7",
-                    "exampleWord8"
-                ],
-                [
-                    "exampleWord8",
-                    "exampleWord9"
-                ],
-                [
-                    "exampleWord9",
-                    "exampleWord10"
-                ],
-                [
-                    "exampleWord10",
-                    "exampleWord11"
-                ],
-                [
-                    "exampleWord11",
-                    "exampleWord12"
-                ],
-                [
-                    "exampleWord12",
-                    "exampleWord13"
-                ],
-                [
-                    "exampleWord13",
-                    "exampleWord14"
-                ],
-                [
-                    "exampleWord14",
-                    "exampleWord15"
-                ],
-                [
-                    "exampleWord15",
-                    "exampleWord16"
-                ],
-                [
-                    "exampleWord16",
-                    "exampleWord17"
-                ],
-                [
-                    "exampleWord17",
-                    "exampleWord18"
-                ],
-                [
-                    "exampleWord18",
-                    "exampleWord19"
-                ],
-                [
-                    "exampleWord19",
-                    "exampleWord20"
-                ],
-                [
-                    "exampleWord20",
-                    "exampleWord21"
-                ],
-                [
-                    "exampleWord21",
-                    "exampleWord22"
-                ],
-                [
-                    "exampleWord22",
-                    "exampleWord23"
-                ],
-                [
-                    "exampleWord23",
-                    "exampleWord24"
-                ],
-                [
-                    "exampleWord24",
-                    "exampleWord25"
-                ],
-                [
-                    "exampleWord25",
-                    "exampleWord26"
-                ],
-                [
-                    "exampleWord26",
-                    "exampleWord27"
-                ],
-                [
-                    "exampleWord27",
-                    "exampleWord28"
-                ],
-                [
-                    "exampleWord28",
-                    "exampleWord29"
-                ],
-                [
-                    "exampleWord29",
-                    "exampleWord30"
-                ],
-                [
-                    "exampleWord30",
-                    "exampleWord31"
-                ],
-                [
-                    "exampleWord31",
-                    "exampleWord32"
-                ],
-                [
-                    "exampleWord32",
-                    "exampleWord33"
-                ],
-                [
-                    "exampleWord33",
-                    "exampleWord34"
-                ],
-                [
-                    "exampleWord34",
-                    "exampleWord35"
-                ],
-                [
-                    "exampleWord35",
-                    "exampleWord36"
-                ],
-                [
-                    "exampleWord36",
-                    "exampleWord37"
-                ],
-                [
-                    "exampleWord37",
-                    "exampleWord38"
-                ],
-                [
-                    "exampleWord38",
-                    "exampleWord39"
-                ],
-                [
-                    "exampleWord39",
-                    "exampleWord40"
-                ],
-                [
-                    "exampleWord40",
-                    "exampleWord41"
-                ],
-                [
-                    "exampleWord41",
-                    "exampleWord42"
-                ],
-                [
-                    "exampleWord42",
-                    "exampleWord43"
-                ],
-                [
-                    "exampleWord43",
-                    "exampleWord44"
-                ],
-                [
-                    "exampleWord44",
-                    "exampleWord45"
-                ],
-                [
-                    "exampleWord45",
-                    "exampleWord46"
-                ],
-                [
-                    "exampleWord46",
-                    "exampleWord47"
-                ],
-                [
-                    "exampleWord47",
-                    "exampleWord48"
-                ],
-                [
-                    "exampleWord48",
-                    "exampleWord49"
-                ],
-                [
-                    "exampleWord49",
-                    "exampleWord0"
+                    "oppositeWord49",
+                    "oppositeWord0"
                 ]
             ],
             "wordsPerUnit": 2
         },
-        "examplePool": {
+        "EXSETTopicPeople": {
+            "words": [
+                "exampleWord0",
+                "exampleWord1",
+                "exampleWord2",
+                "exampleWord3",
+                "exampleWord4",
+                "exampleWord5",
+                "exampleWord6",
+                "exampleWord7",
+                "exampleWord8",
+                "exampleWord9",
+                "exampleWord10",
+                "exampleWord11",
+                "exampleWord12",
+                "exampleWord13",
+                "exampleWord14",
+                "exampleWord15",
+                "exampleWord16",
+                "exampleWord17",
+                "exampleWord18",
+                "exampleWord19",
+                "exampleWord20",
+                "exampleWord21",
+                "exampleWord22",
+                "exampleWord23",
+                "exampleWord24",
+                "exampleWord25",
+                "exampleWord26",
+                "exampleWord27",
+                "exampleWord28",
+                "exampleWord29",
+                "exampleWord30",
+                "exampleWord31",
+                "exampleWord32",
+                "exampleWord33",
+                "exampleWord34",
+                "exampleWord35",
+                "exampleWord36",
+                "exampleWord37",
+                "exampleWord38",
+                "exampleWord39",
+                "exampleWord40",
+                "exampleWord41",
+                "exampleWord42",
+                "exampleWord43",
+                "exampleWord44",
+                "exampleWord45",
+                "exampleWord46",
+                "exampleWord47",
+                "exampleWord48",
+                "exampleWord49",
+                "exampleWord0",
+                "exampleWord1",
+                "exampleWord2",
+                "exampleWord3",
+                "exampleWord4",
+                "exampleWord5",
+                "exampleWord6",
+                "exampleWord7",
+                "exampleWord8",
+                "exampleWord9",
+                "exampleWord10",
+                "exampleWord11",
+                "exampleWord12",
+                "exampleWord13",
+                "exampleWord14",
+                "exampleWord15",
+                "exampleWord16",
+                "exampleWord17",
+                "exampleWord18",
+                "exampleWord19",
+                "exampleWord20",
+                "exampleWord21",
+                "exampleWord22",
+                "exampleWord23",
+                "exampleWord24",
+                "exampleWord25",
+                "exampleWord26",
+                "exampleWord27",
+                "exampleWord28",
+                "exampleWord29",
+                "exampleWord30",
+                "exampleWord31",
+                "exampleWord32",
+                "exampleWord33",
+                "exampleWord34",
+                "exampleWord35",
+                "exampleWord36",
+                "exampleWord37",
+                "exampleWord38",
+                "exampleWord39",
+                "exampleWord40",
+                "exampleWord41",
+                "exampleWord42",
+                "exampleWord43",
+                "exampleWord44",
+                "exampleWord45",
+                "exampleWord46",
+                "exampleWord47",
+                "exampleWord48",
+                "exampleWord49"
+            ],
+            "wordsPerUnit": 1
+        },
+		       "EXSETTopicConcepts": {
+            "words": [
+                "exampleWord0",
+                "exampleWord1",
+                "exampleWord2",
+                "exampleWord3",
+                "exampleWord4",
+                "exampleWord5",
+                "exampleWord6",
+                "exampleWord7",
+                "exampleWord8",
+                "exampleWord9",
+                "exampleWord10",
+                "exampleWord11",
+                "exampleWord12",
+                "exampleWord13",
+                "exampleWord14",
+                "exampleWord15",
+                "exampleWord16",
+                "exampleWord17",
+                "exampleWord18",
+                "exampleWord19",
+                "exampleWord20",
+                "exampleWord21",
+                "exampleWord22",
+                "exampleWord23",
+                "exampleWord24",
+                "exampleWord25",
+                "exampleWord26",
+                "exampleWord27",
+                "exampleWord28",
+                "exampleWord29",
+                "exampleWord30",
+                "exampleWord31",
+                "exampleWord32",
+                "exampleWord33",
+                "exampleWord34",
+                "exampleWord35",
+                "exampleWord36",
+                "exampleWord37",
+                "exampleWord38",
+                "exampleWord39",
+                "exampleWord40",
+                "exampleWord41",
+                "exampleWord42",
+                "exampleWord43",
+                "exampleWord44",
+                "exampleWord45",
+                "exampleWord46",
+                "exampleWord47",
+                "exampleWord48",
+                "exampleWord49",
+                "exampleWord0",
+                "exampleWord1",
+                "exampleWord2",
+                "exampleWord3",
+                "exampleWord4",
+                "exampleWord5",
+                "exampleWord6",
+                "exampleWord7",
+                "exampleWord8",
+                "exampleWord9",
+                "exampleWord10",
+                "exampleWord11",
+                "exampleWord12",
+                "exampleWord13",
+                "exampleWord14",
+                "exampleWord15",
+                "exampleWord16",
+                "exampleWord17",
+                "exampleWord18",
+                "exampleWord19",
+                "exampleWord20",
+                "exampleWord21",
+                "exampleWord22",
+                "exampleWord23",
+                "exampleWord24",
+                "exampleWord25",
+                "exampleWord26",
+                "exampleWord27",
+                "exampleWord28",
+                "exampleWord29",
+                "exampleWord30",
+                "exampleWord31",
+                "exampleWord32",
+                "exampleWord33",
+                "exampleWord34",
+                "exampleWord35",
+                "exampleWord36",
+                "exampleWord37",
+                "exampleWord38",
+                "exampleWord39",
+                "exampleWord40",
+                "exampleWord41",
+                "exampleWord42",
+                "exampleWord43",
+                "exampleWord44",
+                "exampleWord45",
+                "exampleWord46",
+                "exampleWord47",
+                "exampleWord48",
+                "exampleWord49"
+            ],
+            "wordsPerUnit": 1
+        },
+		       "SCALETopicGeneral": {
             "words": [
                 "exampleWord0",
                 "exampleWord1",

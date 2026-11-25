@@ -36,7 +36,12 @@ private:
     Mode m_mode = static_cast<Mode>((int) Mode::NO_EMPTY_VECTORS | (int) Mode::NO_DUPLICATES_WITH_PRIOR_ELEMENTS | (int) Mode::NO_REPEATED_RETRIEVALS | (int) Mode::OVERWRITE_ON_DUPLICATE_LOAD);
     std::random_device m_randomDevice;
     std::ifstream m_file;
+    //if in debug mode, set the seed for the random engine to a fixed value for reproducibility
+    #ifdef DEBUG
+    std::mt19937 m_randomEngine{12345};
+    #else
     std::mt19937 m_randomEngine{m_randomDevice()};
+    #endif
     ErrorCode m_loadInternally(const std::string& wordPoolName, bool avoidDuplicates = true); //without the check for duplicate loads or file opening. If avoidDuplicates is true, every word will only be added if it is not already present in the pool. It is assumed that the file is already open and ready to be read, and the word (pair) pool exists both in the JSON file and in the RandomWordRetriever instance.
     ErrorCode m_retrieveInternally(int howMany, const std::string& wordPoolName, std::vector<std::string>& words); //without the check for empty output vectors
     ErrorCode m_retrieveInternally(const std::string& wordPoolName, std::string& word); //without the check for empty output vectors or non-empty output strings or if the word pool exists
@@ -44,7 +49,7 @@ private:
 public:
     RandomWordRetriever();
     ~RandomWordRetriever();
-    void m_setPermitNonEmptyOutputVectors(Mode mode){ m_mode = mode; }
+    void m_setMode(Mode mode){ m_mode = mode; }
     ErrorCode m_open(const std::string& filename);
     ErrorCode m_loadWordPool(const std::string& wordPoolName);
     ErrorCode m_loadWordPools(const std::vector<std::string>& wordPoolNames);
@@ -53,7 +58,7 @@ public:
     ErrorCode m_retrieve(const std::map<std::string, int>& howManyPerPool, std::vector<std::string>& words);//Note that this function will not protect against duplicates where the words have come from different pools. I'm not sure how I would implement such protection efficiently. If an odd number of words is requested from a pool of word pairs, INVALID_ODD_NUMBER_OF_WORD_REQUESTS will be returned.
     ErrorCode m_retrievePair(const std::string& wordPoolName, WordPair& wordPair); 
     ErrorCode m_close();
-
+    auto& m_RandomEngine(){ return m_randomEngine;} //Provides access to the internal random number generator.
 };
 
 RandomWordRetriever::Mode operator|(RandomWordRetriever::Mode lhs, RandomWordRetriever::Mode rhs);

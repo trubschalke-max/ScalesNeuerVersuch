@@ -1,18 +1,19 @@
 #include "ExplainableSet.hpp"
 #include <sstream>
 #include <iostream>
+#include <algorithm>
 
 using ObjectData::WordState;
 using ObjectData::ExplainableSetValue;
 using ObjectData::Explainable;
 
-ExplainableSet::ExplainableSet(const std::vector<std::string>& words, ExplainableSetValue selectedValue)
+ExplainableSet::ExplainableSet(const std::vector<std::string>& words, std::vector<ExplainableSetValue> correctValues)
 {
     std::vector<Explainable> tmpExplainables;
     m_explainables.reserve(words.size());
     for(int i(0); i < words.size(); ++i){
         auto& word = words[i];
-        Explainable e{word, (int) selectedValue == i ? WordState::CORRECT : WordState::WRONG};
+        Explainable e{word, (std::find(correctValues.begin(), correctValues.end(), (ExplainableSetValue) i) != correctValues.end()) ? WordState::CORRECT : WordState::WRONG};
         m_explainables.push_back(e);
     }
 }
@@ -121,10 +122,10 @@ int ExplainableSet::m_numberOfGuesses(){
     return count;
 }
 
-std::string to_string(ExplainableSet::ExplainableSetDataRecipe::Topic topic){
+std::string toString(ExplainableSet::Topic topic){
     switch(topic){
-        case ExplainableSet::ExplainableSetDataRecipe::Topic::PEOPLE: return "PEOPLE";
-        case ExplainableSet::ExplainableSetDataRecipe::Topic::CONCEPTS: return "CONCEPTS";
-        default: return "UNKNOWN";
+        case ExplainableSet::Topic::PEOPLE: return "EXSETTopicPeople";
+        case ExplainableSet::Topic::CONCEPTS: return "EXSETTopicConcepts";
+        default: throw std::invalid_argument("Unsupported exset topic");
     }
 }

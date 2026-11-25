@@ -63,6 +63,9 @@ ErrorCode RandomWordRetriever::m_retrieve(const std::map<std::string, int>& howM
         auto howMany = pair.second;
         ErrorCode ec = m_retrieve(howMany, poolName, words);
         if(ec != ErrorCode::OK){
+            throw std::runtime_error("Failed to retrieve words from pool: " + poolName);
+        }
+        if(ec != ErrorCode::OK){
             return ec;
         }
     }
@@ -113,14 +116,12 @@ ErrorCode RandomWordRetriever::m_close(){
 
 ErrorCode RandomWordRetriever::m_retrieveInternally(int howMany, const std::string& wordPoolName, std::vector<std::string>& words){
     ErrorCode error = ErrorCode::OK;
-    if(m_wordPools.find(wordPoolName) != m_wordPools.end()){
-        m_wordPools[wordPoolName] = std::vector<std::string>();
+    if(m_wordPools.find(wordPoolName) == m_wordPools.end()){
+        throw std::runtime_error("Word pool not found: " + wordPoolName);
+        return ErrorCode::WORD_POOL_NOT_FOUND;
     }
     if(m_wordsAlreadyRetrieved.find(wordPoolName) == m_wordsAlreadyRetrieved.end() && (m_mode & Mode::NO_REPEATED_RETRIEVALS) != Mode::ZERO){
         m_wordsAlreadyRetrieved[wordPoolName] = std::vector<std::string>();
-    }
-    if(words.size() < howMany){
-        return ErrorCode::INVALID_HOWMANY_ARGUMENT;
     }
     auto& wordPool = m_wordPools[wordPoolName];
     auto& wordsAlreadyRetrieved = m_wordsAlreadyRetrieved[wordPoolName];
@@ -130,13 +131,13 @@ ErrorCode RandomWordRetriever::m_retrieveInternally(int howMany, const std::stri
     for(int i = 0; i < howMany; ++i){
         std::string word;
         checkForError(m_retrieveInternally(wordPoolName, word), error);
-        words[i] = word;
+        words.push_back(word);
     }
     return ErrorCode::OK;
 }
 
 ErrorCode RandomWordRetriever::m_retrievePairInternally(const std::string& wordPoolName, WordPair& wordPair){
-    if(m_wordPairPools.find( wordPoolName) != m_wordPairPools.end()){
+    if(m_wordPairPools.find( wordPoolName) == m_wordPairPools.end()){
         m_wordPairPools[wordPoolName] = std::vector<WordPair>();
     }
     if(m_wordPairsAlreadyRetrieved.find(wordPoolName) == m_wordPairsAlreadyRetrieved.end() && (m_mode & Mode::NO_REPEATED_RETRIEVALS) != Mode::ZERO){
@@ -166,10 +167,14 @@ ErrorCode RandomWordRetriever::m_loadWordPools(const std::vector<std::string>& w
 ErrorCode RandomWordRetriever::m_loadWordPool(const std::string& wordPoolName){
 ErrorCode error = ErrorCode::OK;
 try{
-    if(m_wordPools.find(wordPoolName) == m_wordPools.end() || containsFlags(m_mode, Mode::OVERWRITE_ON_DUPLICATE_LOAD)){//If the pool is meant to be overwritten, it means that the pool is being loaded for the first time or should be replaced due to the overwrite flag.
-        m_wordPools[wordPoolName] = std::vector<std::string>();
+    //This is wrong. The loadInternally function shall be used both for single words and word pairs to ensure consistent handling of duplicates and other modes. But this targets single word pools only.
+    if(containsFlags(m_mode, Mode::OVERWRITE_ON_DUPLICATE_LOAD)){//If the pool is meant to be overwritten, it means that the pool is being loaded for the first time or should be replaced due to the overwrite flag.
+        if(m_wordPools.find(wordPoolName) != m_wordPools.end())
+            m_wordPools[wordPoolName].clear();
+        if(m_wordPairPools.find(wordPoolName) != m_wordPairPools.end())
+            m_wordPairPools[wordPoolName].clear();
     }
-    if(!containsFlags(m_mode, Mode::EXTEND_ON_DUPLICATE_LOAD) && !containsFlags(m_mode, Mode::SKIP_ON_DUPLICATE_LOAD) && m_wordPools.find(wordPoolName) != m_wordPools.end()){
+    if(!containsFlags(m_mode, Mode::EXTEND_ON_DUPLICATE_LOAD) && !containsFlags(m_mode, Mode::SKIP_ON_DUPLICATE_LOAD) && (m_wordPools.find(wordPoolName) != m_wordPools.end() || m_wordPairPools.find(wordPoolName) != m_wordPairPools.end())){
         error = ErrorCode::DUPLICATE_LOAD_NOT_ALLOWED;
     }
     error = m_loadInternally(wordPoolName);
@@ -187,6 +192,7 @@ return error;
 ErrorCode RandomWordRetriever::m_loadInternally(const std::string& wordPoolName, bool avoidDuplicates){
 try{
     // The json file will have a subjson "wordpools", which contains objects (accessed via wordPoolName) corresponding to the word pool, which contains the words for that pool (named "words"), and other metadata. Particularly, there is an attribute "name", and an attributes "wordsPerUnit", of which this class only accepts single words or pairs. If "wordsPerUnit" is 1, a unit will not be an array, but a single string instead.
+    //Problem: The word pools list is being extended for word pairs.
     if(!m_file.is_open()){
         return ErrorCode::FILE_NOT_OPEN;
     }
@@ -205,10 +211,13 @@ try{
         return ErrorCode::EMPTY_WORD_POOL_IN_FILE;
     }
     auto& words = wordPoolJson["words"];
-    if(words.find("wordsPerUnit") == words.end()){
+    std::cout << "Loading word pool: " << wordPoolName << std::endl;
+    std::cout<<wordPoolJson<<std::endl;
+    if(wordPoolJson.find("wordsPerUnit") == wordPoolJson.end()){
         throw myLoaderException("Missing wordsPerUnit attribute");
     }
-    auto& wordsPerUnit = words["wordsPerUnit"];
+    auto& wordsPerUnit = wordPoolJson["wordsPerUnit"];
+    std::cout << "Words per unit: " << wordsPerUnit << std::endl;
     if(wordsPerUnit != 1 && wordsPerUnit != 2){// Only single words or pairs are accepted. Note that this is a legal overload.
         throw myLoaderException("Invalid wordsPerUnit value: " + std::to_string(wordsPerUnit.get<int>()));
     }
@@ -217,18 +226,23 @@ try{
     }
     if(wordsPerUnit == 1){
         for(auto& unit : words){
+            std::cout << "Processing single word unit: " << unit << std::endl;
             auto& singleWordPool = m_wordPools[wordPoolName]; 
             if(!unit.is_string()){
                 throw myLoaderException("Invalid single word format: not a string");
             }
             if(avoidDuplicates){
                 if(std::find(singleWordPool.begin(), singleWordPool.end(), unit.get<std::string>()) != singleWordPool.end()){
+                    std::cout << "Skipping duplicate word: " << unit.get<std::string>() << std::endl;
                     continue; // Skip duplicate word
                 }
             }
-            else{
-                singleWordPool.push_back(unit.get<std::string>());
-            }
+            std::cout << "Adding single word to pool: " << unit.get<std::string>() << std::endl;
+            singleWordPool.push_back(unit.get<std::string>());
+        }
+        std::cout << "Finished loading word pool: " << wordPoolName << std::endl;
+        for(auto& word : m_wordPools[wordPoolName]){
+            std::cout << "Word in pool: " << word << std::endl;
         }
     }
     if(wordsPerUnit == 2){
@@ -246,7 +260,12 @@ try{
                     continue; // Skip duplicate word pair
                 }
             }
+            std::cout << "Adding word pair to pool: " << pair.first << ", " << pair.second << std::endl;
             wordPairPool.push_back(pair);
+        }
+        std::cout << "Finished loading word pair pool: " << wordPoolName << std::endl;
+        for(auto& pair : m_wordPairPools[wordPoolName]){
+            std::cout << "Word pair in pool: " << pair.first << ", " << pair.second << std::endl;
         }
     }
     return ErrorCode::OK;

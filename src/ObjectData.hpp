@@ -10,7 +10,7 @@ namespace ObjectData{
     enum class ScaleValue{SCALE_COMMIT = -1, SCALE_UNDO = -2, SCALE_NO_VALUE = -3, SCALE_0 = 0, SCALE_1, SCALE_2, SCALE_3, SCALE_4, SCALE_CANONICAL_END = 4,
     NOT_CLICKED = -4, CLICKING_CONFLICT = -5, DUMMY_VALUE = -6, SCALE_CANONICAL_START = 0
     }; //One tile below the scale, there's an undo button. Two tiles below, there's a commit button.
-    struct ScaleData{
+    struct ScaleData{//Members: above, below, selection, minValue, maxValue, state
         std::string above;
         std::string below;
         ScaleValue selection;
@@ -33,15 +33,19 @@ namespace ObjectData{
     };
     enum class PlayerID{PLAYER_0 = 0, PLAYER_1 = 1, PLAYER_2 = 2, PLAYER_3 = 3, PLAYER_4 = 4, PLAYER_NONE = -1, DUMMY_PLAYER = -2};
     enum class GameObjectType{SCALE_ELEMENT, EXPLAINABLE_SET_ELEMENT, CLASSIC_UNHOVERABLE_BUTTON, HOVERABLE_BUTTON, PLAYER_STATE_INDICATING_ELEMENT};
+    enum class GameObjectID{DUMMY_GAME_OBJECT_ID = -2, NO_GAME_OBJECT_ID = -1};
 
 }
 std::string toString(ObjectData::Activeness ac);
 std::string toString(ObjectData::WordState ws);
 std::string toString(ObjectData::PlayerID pid);
+bool isValid(ObjectData::GameObjectID id); //This equates to checking if the ID is non-negative
 ObjectData::Activeness operator|(ObjectData::Activeness a, ObjectData::Activeness b);
 ObjectData::WordState operator|(ObjectData::WordState a, ObjectData::WordState b);
 ObjectData::Activeness operator&(ObjectData::Activeness a, ObjectData::Activeness b);
 ObjectData::WordState operator&(ObjectData::WordState a, ObjectData::WordState b);
+ObjectData::GameObjectID& operator++(ObjectData::GameObjectID& id);//Pre-increment
+ObjectData::GameObjectID operator++(ObjectData::GameObjectID& id, int unused);//Post-increment
 
 
 #endif

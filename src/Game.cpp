@@ -58,25 +58,31 @@ void Game::m_init(){
     if(m_gameData.error != ErrorCode::OK){
         std::cout<<"Init player UI fail: "<<toString(m_gameData.error)<<std::endl;
     }
-    ScaleSet::ScaleSetDataRecipe scaleSetDataRecipe = m_generateNextScaleSetDataRecipe();
-    m_guessingDataCreator = std::make_unique<GuessingDataCreator>(scaleSetDataRecipe);
-
+    m_guessingDataCreator = std::make_unique<GuessingDataCreator>(&m_randomWordRetriever);
+    //Create the standard recipes for the guessing data creator.
+    checkForError(m_randomWordRetriever.m_open("WordPools/words.json"), m_gameData.error);//This is temporary, replace with actual logic 
 }
 
 ErrorCode Game::m_simpleTest(){
-    std::vector<ObjectData::ScaleData> suggestions;
+    std::vector<ObjectData::ScaleValue> suggestions;
     for(int i = 0; i < 3; ++i){
-        std::string aboveString = "Above"+std::to_string(i+1);
-        std::string belowString = "Below"+std::to_string(i+1);
-        suggestions.push_back(ObjectData::ScaleData{aboveString, belowString, ScaleValue::SCALE_1});
-        suggestions.push_back(ObjectData::ScaleData{aboveString, belowString, ScaleValue::SCALE_COMMIT});
+        auto scaleValue = ObjectData::ScaleValue(ObjectData::ScaleValue::SCALE_1);
+        suggestions.push_back(scaleValue);
     }
+    int suggestionIndex = 0;
     for(const auto& suggestion : suggestions){
         m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
-        m_suggestionQueue.front()->scaleData = std::make_unique<ObjectData::ScaleData>(suggestion);
+        m_suggestionQueue.front()->scaleSelection = std::make_unique<ObjectData::ScaleValue>(suggestion);
         m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
         m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
         m_suggestionQueue.front()->playerID = PlayerID::PLAYER_1;
+        m_suggestionQueue.front()->target = static_cast<ObjectData::GameObjectID>(m_players.size() + suggestionIndex++); //This should hopefully work. It is, of course, a very temporary solution. I don't know how to determine the target IDs of the scale elements.
+                m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
+        m_suggestionQueue.front()->scaleSelection = std::make_unique<ObjectData::ScaleValue>(ObjectData::ScaleValue::SCALE_COMMIT);
+        m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
+        m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
+        m_suggestionQueue.front()->playerID = PlayerID::PLAYER_1;
+        m_suggestionQueue.front()->target = static_cast<ObjectData::GameObjectID>(m_players.size() + suggestionIndex++); //This should hopefully work. It is, of course, a very temporary solution. I don't know how to determine the target IDs of the scale elements.
     }
     m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
     m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
@@ -186,12 +192,17 @@ ErrorCode Game::m_initRound(){
     if(m_currentRound){
         return ErrorCode::OLD_ROUND_NOT_KILLED;
     }
+    std::unique_ptr<ScaleSet::ScaleSetDataRecipe> scaleSetDataRecipe = std::make_unique<ScaleSet::ScaleSetDataRecipe>(std::move(m_generateNextScaleSetDataRecipe()));
+    std::unique_ptr<ExplainableSet::ExplainableSetDataRecipe> explainableSetDataRecipe = std::make_unique<ExplainableSet::ExplainableSetDataRecipe>(std::move(m_generateNextExplainableSetDataRecipe()));
+    m_guessingDataCreator->m_setStandardScaleSetDataRecipe(std::move(scaleSetDataRecipe));
+    m_guessingDataCreator->m_setStandardExplainableSetDataRecipe(std::move(explainableSetDataRecipe));
+
     auto playerIDs = m_playerIDs();
     m_currentRound = std::make_unique<Round>(m_gameData.roundHistory.size() + 1, m_currentPlayerID(), playerIDs, 3, 24);
     for(auto& player: m_playerList){
         checkForError(player->m_prepareForNewRound(), error);
     }
-    checkForError(m_currentRound->m_initRound(m_guessingDataCreator.get()), error);
+    checkForError(m_currentRound->m_initGuessingData(m_guessingDataCreator.get()), error);
     checkForError(m_eventHandler->m_updateDisplaying(), error);
     return error;
 }
@@ -364,4 +375,16 @@ ScaleSet::ScaleSetDataRecipe Game::m_generateNextScaleSetDataRecipe(){
     typeCounts[ScaleSet::ScaleType::RANDOM_PAIR] = 1;
     recipe = ScaleSet::ScaleSetDataRecipe(typeCounts);
     return recipe;
+}
+
+ExplainableSet::ExplainableSetDataRecipe Game::m_generateNextExplainableSetDataRecipe(){
+    ExplainableSet::ExplainableSetDataRecipe recipe;
+    recipe.topic = m_nextExplainableSetTopic();
+    recipe.wordCount = 24;
+    recipe.correctCount = 1;
+    return recipe;
+}
+
+ExplainableSet::Topic Game::m_nextExplainableSetTopic(){//Right now, this always returns PEOPLE. In the future, this could involve more complex logic to determine the next topic. Or at the beginning of the game, it could be based on player preferences. 
+    return ExplainableSet::Topic::PEOPLE;
 }

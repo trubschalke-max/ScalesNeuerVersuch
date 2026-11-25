@@ -8,17 +8,19 @@
 #include "myExceptions.hpp"
 
 class ExplainableSet{
-public: struct ExplainableSetDataRecipe{
-    unsigned int wordCount;
-    unsigned int correctCount;
+public:
     enum class Topic{PEOPLE, CONCEPTS}; 
-};
+    struct ExplainableSetDataRecipe{
+        unsigned int wordCount;
+        unsigned int correctCount;
+        Topic topic;
+    };
 private:
     std::vector<ObjectData::Explainable> m_explainables;
     std::vector<ObjectData::ExplainableSetValue> m_correctValues(); 
 
 public:
-    ExplainableSet(const std::vector<std::string>& words, ObjectData::ExplainableSetValue selectedValue = ObjectData::ExplainableSetValue::EXSET_NONE);
+    ExplainableSet(const std::vector<std::string>& words, std::vector<ObjectData::ExplainableSetValue> correctValues);
     virtual ~ExplainableSet();
 
     ObjectData::ExplainableSetValue m_correctValue(); //This function returns the first correct value, or EXSET_NONE if there is none. If there are multiple correct values, it will throw a MultipleCorrectWords exception. This function is intended for use in cases where there is only one correct value, and the user is expected to select it.
@@ -35,7 +37,7 @@ struct MultipleCorrectWords: public std::exception{
     std::vector<ObjectData::ExplainableSetValue> m_correctWords;
 };
 
-std::string to_string(ExplainableSet::ExplainableSetDataRecipe::Topic topic);
+std::string toString(ExplainableSet::Topic topic); //The standard string representation for ExplainableSet topics. Normally, this will return a string like "EXSETTopicPeople" or "EXSETTopicConcepts".
 
 
 #endif
