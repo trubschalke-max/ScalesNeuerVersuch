@@ -14,6 +14,7 @@
 #include "GameDataGiver.hpp"
 #include "GuessingDataCreator.hpp"
 #include "RandomWordRetriever.hpp"
+#include "EventPoller.hpp"
 
 #pragma once
 
@@ -27,6 +28,7 @@ private:
     std::list<std::unique_ptr<Suggestor::Suggestion>> m_suggestionQueue;
     std::unique_ptr<Suggestor::Suggestion> m_tmpSuggestion = nullptr;
     RandomWordRetriever m_randomWordRetriever;
+    EventPoller& m_eventPoller;
 
 //std::unique_ptr<Window> m_mainWindow;
     std::unique_ptr<Graphics::Font> m_theFont;
@@ -35,8 +37,8 @@ private:
     std::map<ObjectData::PlayerID, Player*> m_players; //I could also use the vector directly. But this is easier due to direct access by PlayerID (and not starting an array at 0)
     std::unique_ptr<BasicGameObjectHandler> m_eventHandler;
     GameData m_gameData;
-    void m_init(); //Initializes the game, including SDL, TTF, font, players, and event handler. An error code is stored in m_gameData.error if something goes wrong.
     bool m_isGameFinished(){return false;} // I do not know how that may be implemented. Right now, it will always return false. I could imagine a fixed number of rounds or a win condition being used to determine this.
+    void m_init(); //Initializes the game, excluding SDL, TTF, font. players, and event handler. An error code is stored in m_gameData.error if something goes wrong.
     ErrorCode m_initPlayers();
     ErrorCode m_initPlayer(int index);
     ErrorCode m_initPlayerUI(); //Initializes the player UI elements. (Until now, this is only the PlayerStateIndicatingElement)
@@ -46,9 +48,13 @@ private:
     const Suggestor::Suggestion* m_currentSuggestion(); //This either fetches from the queue or from the event handler.
 
     auto& m_RoundHistory(){return m_gameData.roundHistory;}
-    public:
+public:
+    ErrorCode m_initSDL(); //Initializes SDL and TTF and sets up the font. 
+    void m_killSDL(); //Cleans up SDL and TTF and releases the font.
+
+
     ErrorCode m_simpleTest();
-    Game();
+    Game(int numberOfPlayers, EventPoller& eventPoller);
     virtual ~Game();
     ErrorCode m_initEventHandler();
     ErrorCode m_initRound(); //Only possible if there is no current round. Initializes a new round.

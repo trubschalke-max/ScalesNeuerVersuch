@@ -1,13 +1,12 @@
 #include "EventHandler.hpp"
 #include "myExceptions.hpp"
+#include "EventPoller.hpp"
 #include <iostream>
 
 typedef EventHandler::HandlingClass HC;
 
-EventHandler::EventHandler(DrawingObject* whatToDraw): m_whatToDraw(whatToDraw){}
+EventHandler::EventHandler(DrawingObject* whatToDraw, EventPoller* eventPoller): m_whatToDraw(whatToDraw), m_eventPoller(eventPoller){}
 EventHandler::~EventHandler(){}
-Displayer::Displayer(DrawingObject* whatToDraw): EventHandler(whatToDraw){if(!whatToDraw) throw std::runtime_error("Displayer constructed without a drawing");}
-Displayer::~Displayer(){}
 
 bool EventHandler::m_isQuit(const SDL_Event& event){
     if(event.type == SDL_QUIT || event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)
@@ -28,10 +27,14 @@ ErrorCode EventHandler::m_eventLoop(){
 try{
     ErrorCode error = ErrorCode::OK; //I'm not yet sure what is the norm: NOTHING_HAPPENED OR OK. Probably OK due to the entering processes not being likely to return NOTHING_HAPPENED.
     ErrorHandling::checkForErrorStandardHierarchy(m_enter(), error);
-    SDL_Event event;
+    DrawingObject::DrawingEvent outerEvent;
+    SDL_Event& event = outerEvent.event;
     bool quit = false;
     while(!quit){
-        if(SDL_PollEvent(&event)){
+        checkForError(m_eventPoller->m_pollEvent(outerEvent), error); 
+        if(error != ErrorCode::OK)
+            return error;
+        if(error == ErrorCode::OK){//This equates to the event being nonempty
             if(m_isQuit(event)){
                 throw SDLQuitException();
             }
@@ -43,7 +46,7 @@ try{
                 break;
                 default:{
                      HandlingResult result = HandlingResult::NO_RESULT_YET;
-                    result = m_handleRelevantEvent(event, diagnosis);
+                    result = m_handleRelevantEvent(outerEvent, diagnosis);
                     ErrorHandling::checkForErrorStandardHierarchy(m_handleResult(result), error);
                     if((result & HandlingResult::FAILURE) != HandlingResult::VOID){
                         std::cerr<<"Something went wrong handling an event"<<std::endl;
@@ -63,6 +66,7 @@ try{
         }
         return error;
     }
+    throw std::runtime_error("Unexpected exit from event loop");
 }
     catch(SDLQuitException){
         throw;
@@ -90,23 +94,7 @@ HC EventHandler::m_classify(const SDL_Event& event){
     return UNSPECIFIED;
 }
 
-
-HC Displayer::m_classify(const SDL_Event& event){
-    if(event.type == SDL_KEYDOWN || event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT){
-        return HC_QUIT_LOOP; 
-    }
-    else return IRRELEVANT;
-}
-
-EventHandler::HandlingResult Displayer::m_handleRelevantEvent(const SDL_Event& event, HandlingClass diagnosis){
-    if(diagnosis != HC_QUIT_LOOP){
-        throw InvalidHandlingClass(diagnosis, this);
-    }
-    return HandlingResult::QUIT_LOOP;
-}
-
 std::string EventHandler::m_classDescription(){return "BasicEventHandler";}
-std::string Displayer::m_classDescription(){return "Displayer";}
 
 std::string toString(EventHandler::HandlingClass hc){
     switch(hc){

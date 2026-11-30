@@ -61,6 +61,6 @@ void ErrorHandling::checkForErrorStandardHierarchy(ErrorCode newEC, ErrorCode& o
     checkForErrorHierarchy(newEC, oldEC, standardErrorHierarchy());
 }
 
-ErrorList ErrorHandling::standardErrorHierarchy(){return {ErrorCode::NOTHING_HAPPENED, ErrorCode::OK, ErrorCode::IGNORE_THIS, ErrorCode::MERELY_VISUAL_IMPLICATIONS};}
+ErrorList ErrorHandling::standardErrorHierarchy(){return {ErrorCode::NOTHING_HAPPENED, ErrorCode::OK, ErrorCode::IGNORE_THIS, ErrorCode::MERELY_VISUAL_IMPLICATIONS, ErrorCode::SHALL_NOT_DRAW};}
 
 void checkIfSomethingHappened(ErrorCode newEC, ErrorCode& oldEC){if(oldEC == ErrorCode::NOTHING_HAPPENED) oldEC = newEC;}

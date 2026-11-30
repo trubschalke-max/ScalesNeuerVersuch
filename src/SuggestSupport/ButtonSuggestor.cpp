@@ -9,7 +9,6 @@ ButtonSuggestor::ButtonSuggestor(Button* el): Suggestor(el), m_button(el)
 
 ButtonSuggestor::~ButtonSuggestor()
 {
-std::cout<<"ButtonSuggestor destroyed for associated button: "<<m_button<<", scale value: "<<((int)(m_button->scaleValue))<<std::endl;
 }
 
 Suggestor::Suggestion ButtonSuggestor::m_suggestForRelevantEvent(const SDL_Event& event){

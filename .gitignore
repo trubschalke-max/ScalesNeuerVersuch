@@ -1,3 +1,4 @@
 /.vscode
 /build
+/ucrt64-build
 src/23092026.code-workspace

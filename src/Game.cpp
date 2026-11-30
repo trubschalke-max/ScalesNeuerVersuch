@@ -16,12 +16,18 @@ using ObjectData::ScaleValue;
 using ErrorHandling::checkForErrorStandardHierarchy;
 using ObjectData::PlayerID;
 
-Game::Game(): m_gameDataGiver(*this)
+Game::Game(int numberOfPlayers, EventPoller& eventPoller): m_gameDataGiver(*this), m_eventPoller(eventPoller)
 {
+    m_gameData.numberOfPlayers = numberOfPlayers;
     m_init();
 }
 
 Game::~Game()
+{
+
+}
+
+void Game::m_killSDL()
 {
     //m_mainWindow.reset(0);
     m_theFont.reset(0);
@@ -30,20 +36,6 @@ Game::~Game()
 }
 
 void Game::m_init(){
-    int initCode = SDL_Init(SDL_INIT_EVERYTHING);
-    if(initCode!=0){
-        std::cout<<"Init fail: "<<SDL_GetError()<<std::endl;
-    }
-    initCode = TTF_Init();
-    if(initCode!=0){
-        std::cout<<"TTF_Init fail: "<<SDL_GetError()<<std::endl;
-    }    
-    checkForError(initCode, m_gameData.error);
-    const std::string windowName = "Test";
-    const std::string fontFilename = {"build/Fonts/FT88-Regular.ttf"};
-    m_theFont = std::make_unique<Graphics::Font>(fontFilename);
-    Graphics::theFont = m_theFont.get();
-
     //m_mainWindow = std::make_unique<Window>(windowName);
     //m_mainWindow->m_init();
     checkForError(m_initPlayers(), m_gameData.error);
@@ -64,37 +56,6 @@ void Game::m_init(){
 }
 
 ErrorCode Game::m_simpleTest(){
-    std::vector<ObjectData::ScaleValue> suggestions;
-    for(int i = 0; i < 3; ++i){
-        auto scaleValue = ObjectData::ScaleValue(ObjectData::ScaleValue::SCALE_1);
-        suggestions.push_back(scaleValue);
-    }
-    int suggestionIndex = 0;
-    for(const auto& suggestion : suggestions){
-        m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
-        m_suggestionQueue.front()->scaleSelection = std::make_unique<ObjectData::ScaleValue>(suggestion);
-        m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
-        m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
-        m_suggestionQueue.front()->playerID = PlayerID::PLAYER_1;
-        m_suggestionQueue.front()->target = static_cast<ObjectData::GameObjectID>(m_players.size() + suggestionIndex++); //This should hopefully work. It is, of course, a very temporary solution. I don't know how to determine the target IDs of the scale elements.
-                m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
-        m_suggestionQueue.front()->scaleSelection = std::make_unique<ObjectData::ScaleValue>(ObjectData::ScaleValue::SCALE_COMMIT);
-        m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
-        m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
-        m_suggestionQueue.front()->playerID = PlayerID::PLAYER_1;
-        m_suggestionQueue.front()->target = static_cast<ObjectData::GameObjectID>(m_players.size() + suggestionIndex++); //This should hopefully work. It is, of course, a very temporary solution. I don't know how to determine the target IDs of the scale elements.
-    }
-    m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
-    m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
-    m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
-    m_suggestionQueue.front()->playerID = PlayerID::PLAYER_2;
-    m_suggestionQueue.front()->selectedWordValue = std::make_unique<ObjectData::ExplainableSetValue>(ObjectData::ExplainableSetValue::EXSET_13);
-     m_suggestionQueue.push_front(std::make_unique<Suggestor::Suggestion>(Suggestor::Suggestion::None()));
-    m_suggestionQueue.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
-    m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
-    m_suggestionQueue.front()->playerID = PlayerID::PLAYER_2;
-    m_suggestionQueue.front()->selectedWordValue = std::make_unique<ObjectData::ExplainableSetValue>(ObjectData::ExplainableSetValue::EXSET_14);
-
     try{
     ErrorCode error = ErrorCode::OK;
     //     Scale scale("above", "below", ScaleValue::SCALE_1);
@@ -234,7 +195,7 @@ ErrorCode Game::m_initEventHandler(){
     for(auto& player: m_playerList){
         drawing->m_add(player->m_Drawing(), (int) player->m_Data().playerID);
     }
-    m_eventHandler = std::make_unique<BasicGameObjectHandler>(drawing);
+    m_eventHandler = std::make_unique<BasicGameObjectHandler>(drawing, &m_eventPoller);
     return ErrorCode::OK;
 }
 
@@ -387,4 +348,22 @@ ExplainableSet::ExplainableSetDataRecipe Game::m_generateNextExplainableSetDataR
 
 ExplainableSet::Topic Game::m_nextExplainableSetTopic(){//Right now, this always returns PEOPLE. In the future, this could involve more complex logic to determine the next topic. Or at the beginning of the game, it could be based on player preferences. 
     return ExplainableSet::Topic::PEOPLE;
+}
+
+ErrorCode Game::m_initSDL(){
+    ErrorCode error = ErrorCode::OK;
+    int initCode = SDL_Init(SDL_INIT_EVERYTHING);
+    if(initCode!=0){
+        std::cout<<"Init fail: "<<SDL_GetError()<<std::endl;
+    }
+    initCode = TTF_Init();
+    if(initCode!=0){
+        std::cout<<"TTF_Init fail: "<<SDL_GetError()<<std::endl;
+    }    
+    checkForError(initCode, error);
+    const std::string windowName = "Test";
+    const std::string fontFilename = {"build/Fonts/FT88-Regular.ttf"};
+    m_theFont = std::make_unique<Graphics::Font>(fontFilename);
+    Graphics::theFont = m_theFont.get();
+    return error;
 }

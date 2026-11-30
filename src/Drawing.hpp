@@ -22,7 +22,7 @@ public:
     ErrorCode m_add(GameObject*);
     ErrorCode m_remove(GameObject*);
     SDL_Renderer* m_Renderer(){return m_renderer;}
-    virtual ErrorCode m_handleEvent(const SDL_Event& event, ErrorList whatCanIIgnore = ErrorHandling::standardErrorHierarchy()) override; //The default behavior is to return NOTHING_HAPPENED; or if events are accepted, to backwardsly iterate through the queue and stop when the first object has not returned NOTHING_HAPPENED.
+    virtual ErrorCode m_handleEvent(const DrawingEvent& event, ErrorList whatCanIIgnore = ErrorHandling::standardErrorHierarchy()) override; //The default behavior is to return NOTHING_HAPPENED; or if events are accepted, to backwardsly iterate through the queue and stop when the first object has not returned NOTHING_HAPPENED.
     EventAcceptance m_AcceptsEvents(){return m_acceptsEvents;}
     ErrorCode m_renderPresent() override;
 
@@ -33,6 +33,7 @@ public:
     ErrorCode m_resetSuggestion() override; //The main values are OK if there was one; and NOTHING_HAPPENED if there was none.
     ErrorCode m_handleValidSuggestion(const Suggestor::Suggestion& suggestion) override; //Redirects the suggestion to the game objects within the drawing.
     ErrorCode m_updateDisplayingEverywhere() override; //This will update the displaying of all contained game objects.
+    bool m_isAssociatedWithEvent(const DrawingEvent& event) const override;
 };
 
 #endif // DRAWING_HPP

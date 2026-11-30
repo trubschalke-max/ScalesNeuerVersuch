@@ -11,14 +11,14 @@
 
 #define FURTHER_SCALE_BUTTONS_COUNT 2
 
-class ScaleElement: public HoverableCompositeButtonElement
+class ScaleElement: public HoverableCompositeButtonElement //Currently, there is an assumption being relied on that SCALE_COMMIT (and SCALE_UNDO) are outside the range of standard scale values.
 {
 private:
     Scale* m_associatedScale;
     ErrorCode m_createButtons() override;
     int m_buttonIndexFor(ObjectData::ScaleValue val);
     ObjectData::Activeness m_figureOutActiveness(ObjectData::ScaleValue whatFor);
-    ErrorCode m_handleScaleValueSuggestion(ObjectData::ScaleValue selectedValue); //This is a private function which assumes validity, and directs to Scale::m_select(), Scale::m_commit() or Scale::m_undo() as appropriate. It does not refresh the buttons' activeness.
+    ErrorCode m_handleScaleValueSuggestion(ObjectData::ScaleValue selectedValue); //This is a private function which assumes validity, and directs to Scale::m_select(), Scale::m_commit() or Scale::m_undo() if SCALE_COMMIT or SCALE_UNDO is selected. (Which do, in general, NOT equate to SCALE_STANDARD_COMMIT or SCALE_STANDARD_UNDO.) It does not refresh the buttons' activeness.
     bool m_isForExplainingPlayer;
 protected:
     bool m_showHoveredState() override;

@@ -23,10 +23,6 @@ public:
     virtual SDL_Color m_currentBackgroundColor();
     virtual SDL_Color m_currentTextColor();
     virtual ~ClassicUnhoverableButtonElement();
-
-    ObjectData::ScaleValue scaleValue = ObjectData::ScaleValue::DUMMY_VALUE; //Only for testing.
-
-
 };
 
 typedef ClassicUnhoverableButtonElement Button;

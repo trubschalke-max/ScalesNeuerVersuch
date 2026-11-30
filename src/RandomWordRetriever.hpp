@@ -36,7 +36,7 @@ private:
     Mode m_mode = static_cast<Mode>((int) Mode::NO_EMPTY_VECTORS | (int) Mode::NO_DUPLICATES_WITH_PRIOR_ELEMENTS | (int) Mode::NO_REPEATED_RETRIEVALS | (int) Mode::OVERWRITE_ON_DUPLICATE_LOAD);
     std::random_device m_randomDevice;
     std::ifstream m_file;
-    //if in debug mode, set the seed for the random engine to a fixed value for reproducibility
+    //if in debug mode, set the seed for the random engine to a fixed value for reproducibility (which doesn't work)
     #ifdef DEBUG
     std::mt19937 m_randomEngine{12345};
     #else

@@ -5,7 +5,8 @@
 
 #include "Window.hpp"
 #include "myExceptions.hpp"
-
+#include "DrawingObject.hpp"
+class EventPoller;
 
 class EventHandler
 {
@@ -18,17 +19,18 @@ public:
     };
     
     protected:
+    EventPoller* m_eventPoller;
     DrawingObject* m_whatToDraw;
     Uint32 m_delayBetweenIterations = 10;
     
-    virtual HandlingResult m_handleRelevantEvent(const SDL_Event& event, HandlingClass diagnosis) = 0;
+    virtual HandlingResult m_handleRelevantEvent(const DrawingObject::DrawingEvent& event, HandlingClass diagnosis) = 0;
     virtual HandlingClass m_classify(const SDL_Event& event); //For preprocessing. The default behavior is to mark everything as unspecified.
     virtual bool m_isQuit(const SDL_Event& event); //only to filter the most obvious of quits
     virtual ErrorCode m_handleResult(HandlingResult hr); //The default behavior is to draw if drawing is not NULL and the redraw flag is set. Possible error return: NULL_DRAWING_IN_EVENT_HANDLER. 
     virtual ErrorCode m_enter(); //The default behavior is having the drawing draw and renderPresent once
     
     public:
-    EventHandler(DrawingObject* whatToDraw);
+    EventHandler(DrawingObject* whatToDraw, EventPoller* eventPoller);
     EventHandler() = delete;
     virtual ~EventHandler();
     
@@ -39,18 +41,6 @@ public:
     void m_setDelayBetweenIterations(Uint32 dbi){m_delayBetweenIterations = dbi;}
 };
 typedef EventHandler BasicEventHandler;
-
-class Displayer: public EventHandler{
-protected: 
-    virtual HandlingResult m_handleRelevantEvent(const SDL_Event& event, HandlingClass diagnosis);
-    virtual HandlingClass m_classify(const SDL_Event& event);
-    virtual std::string m_classDescription();
-    static ErrorCode s_displayText(Window* window); //this shall correspond to the legacy code
-public:
-    Displayer(DrawingObject* whatToDraw);
-    Displayer() = delete;
-    virtual ~Displayer();
-};
 
 std::string toString(EventHandler::HandlingClass hc);
 std::ostream& operator<<(std::ostream& os, const EventHandler::HandlingClass& hc);

@@ -39,7 +39,6 @@ ErrorCode ScaleElement::m_createButtons(){
        ObjectData::Activeness activeness = m_associatedScale->m_Data().selection == (Svalue) i ?Activeness::ACTIVE :Activeness::PASSIVE;
         m_buttons.emplace_back(std::make_unique<HoverableButtonElement>(m_playerID, rect, currentText, m_colors.basicColors, m_colors.furtherColors, GameObject::DEFAULT_LAYER, activeness));
         auto& currentButton = m_buttons.back();
-        m_buttons.back()->scaleValue = (Svalue)(i);
     }    
     if(m_buttons.size() != imax - imin + FURTHER_SCALE_BUTTONS_COUNT + 1){
         throw std::runtime_error("Wrong size of buttons vector");
@@ -224,10 +223,10 @@ ErrorCode ScaleElement::m_putIntoEffect(const Suggestor::Suggestion& suggestion)
 }
 
 ErrorCode ScaleElement::m_handleScaleValueSuggestion(ObjectData::ScaleValue selectedValue){
-    if(selectedValue == m_associatedScale->m_scaleValueForCommitting()){
+    if(selectedValue == Svalue::SCALE_COMMIT){
         return m_associatedScale->m_commit();
     }
-    if(selectedValue == m_associatedScale->m_scaleValueForUndoing()){
+    if(selectedValue ==Svalue::SCALE_UNDO){
         return m_associatedScale->m_undo();
     }
     if(m_associatedScale->m_contains(selectedValue)){

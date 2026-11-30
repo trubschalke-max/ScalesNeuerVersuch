@@ -31,7 +31,6 @@ ErrorCode GameObject::m_handleEvent(const SDL_Event& event){
             throw std::logic_error("Bad relevance value when handling event in GameObject!");
     }
 
-    //Freitag: Bitte an die unique_ptrs weiterleiten
 }
 
 
@@ -72,6 +71,14 @@ ErrorCode GameObject::m_updateDisplaying(){
     return m_displayingSupporter->m_updateDisplaying();
 }
 
-std::initializer_list<int> GameObject::s_sdlEventTypesRelevantForGameObjects(){
+std::vector<int> GameObject::s_sdlEventTypesRelevantForGameObjects(){
     return {SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP, SDL_MOUSEMOTION, SDL_KEYDOWN, SDL_KEYUP};
+}
+
+ErrorCode GameObject::m_drawIfShallDrawAtAll(SDL_Renderer* renderer){
+    if(!m_drawAtAll)
+        return ErrorCode::SHALL_NOT_DRAW;
+    if(renderer == nullptr)
+        return ErrorCode::SDL_RENDERER_NULL;
+    return m_draw(renderer);
 }

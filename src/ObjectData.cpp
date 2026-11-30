@@ -33,12 +33,13 @@ std::string toString(ObjectData::WordState ws){
 
 std::string toString(ObjectData::PlayerID pid){
     switch(pid){
-        case ObjectData::PlayerID::PLAYER_0: return "PLAYER_0";
         case ObjectData::PlayerID::PLAYER_1: return "PLAYER_1";
         case ObjectData::PlayerID::PLAYER_2: return "PLAYER_2";
         case ObjectData::PlayerID::PLAYER_3: return "PLAYER_3";
         case ObjectData::PlayerID::PLAYER_4: return "PLAYER_4";
         case ObjectData::PlayerID::PLAYER_NONE: return "PLAYER_NONE";
+        case ObjectData::PlayerID::ALL_PLAYERS: return "ALL_PLAYERS";
+        case ObjectData::PlayerID::DUMMY_PLAYER: return "DUMMY_PLAYER";
     }
     return "UNKNOWN_PLAYERID: "+std::to_string((int)pid);
 }

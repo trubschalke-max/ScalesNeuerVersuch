@@ -44,7 +44,7 @@ ErrorCode ButtonElement::m_draw(SDL_Renderer* renderer){//Better redo this. In p
     //Clean up
     for(SDL_Surface* surface: textSurfaces){
         SDL_FreeSurface(surface);
-    }
+    }   
     if(error != ErrorCode::OK)
         std::cerr<<error<<", SDL_Error: "<<SDL_GetError()<< ", buttonText = "<<m_buttonData().text<<", rect = "<<m_buttonData().shapeAndPlace<<std::endl;
     return error;

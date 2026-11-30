@@ -12,7 +12,6 @@
 
 using namespace std;
 
-Window* theWindow = nullptr;
 
 Window::Window(std::string name, unsigned int width, unsigned int height)
 :m_name(name), m_width(width), m_height(height)

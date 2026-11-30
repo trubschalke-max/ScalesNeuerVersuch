@@ -20,8 +20,6 @@ private:
 	std::string m_name;
 	SDL_Renderer* m_renderer;
 	SDL_Window* m_window;
-	//werd ich gucken m�ssen, ob list oder vector
-	//Idee: mehrere Drawings pro Window, dass man switchen kann.
 	unsigned int m_width;
 	unsigned int m_height;
 	public:
@@ -36,6 +34,5 @@ private:
 	SDL_Window* m_Window(){return m_window;}
 	};
 
-extern Window* theWindow;
 
 #endif /* WINDOW_HPP_ */

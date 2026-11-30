@@ -1,7 +1,7 @@
 #include "RandomWordRetriever.hpp"
 #include <random>
 #include <algorithm>
-#include "includeJson/single_include/nlohmann/json.hpp" 
+#include "nlohmann/json.hpp" 
 #include <iostream>
 #include <stdexcept>
 

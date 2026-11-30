@@ -1,6 +1,2 @@
-Specify json files for explainable set pools 
-Specify json file for game meta data (which kinds of explainable set topics are allowed)
-Specify json file for scale word pools (perhaps, it merely consists of opposites and other words)
-Specify an algorithm to randomly select words 
-Make the selection actually random (right now, it is not)
-Have the game init its GuesssingDataCreator and pass it to the round
+Make the game testable: 
+Variable drawAtAll for game objects, 

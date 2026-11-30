@@ -10,7 +10,7 @@ class ScaleElementSuggestor: public HoverableCompositeButtonElementSuggestor
 
 private:
     ScaleElement* m_scaleElement;
-    Suggestor::Suggestion m_suggestForSelection(ObjectData::ScaleData oldData, ObjectData::ScaleValue selection);
+    Suggestor::Suggestion m_suggestForSelection(ObjectData::ScaleValue selection);
 public:
     ScaleElementSuggestor(ScaleElement* el);
     virtual ~ScaleElementSuggestor();

@@ -44,7 +44,8 @@ Suggestor::~Suggestor()
 
 }
 
-bool Suggestor::Suggestion::m_empty() const{return activeness.get() == nullptr && scaleData.get() == nullptr && explainables.get() == nullptr && selectedWordValue.get() == nullptr && target == ObjectData::GameObjectID::NO_GAME_OBJECT_ID && pointsIncrease == 0 &&certainlyKnownError == ErrorCode::OK;}
+bool Suggestor::Suggestion::m_empty() const //Note that the target is not part of the check, because an empty suggestion, just with a target, makes little sense. The same goes for a playerid.
+{return activeness.get() == nullptr && scaleData.get() == nullptr && explainables.get() == nullptr && scaleSelection.get() == nullptr && pointsIncrease == 0 && selectedWordValue.get() == nullptr && certainlyKnownError == ErrorCode::OK;}
 
 Suggestor::Suggestion Suggestor::m_suggestFor(const SDL_Event& event){
     if(!m_isRelevantForSuggesting(event)){

@@ -8,6 +8,11 @@
 int main(int argv, char** args)
 {//Note to myself: A lot of invalid suggestions shall be treated like IGNORE_THIS.
 //Second note to myself: When initializing the round, pass the game objects to the players (and create them)
-    Game game;
-    return (int) game.m_simpleTest();
+    ErrorCode error = ErrorCode::OK;
+    EventPoller eventPoller;
+    Game game(4, eventPoller);
+    checkForError(game.m_initSDL(), error);
+    checkForError(game.m_simpleTest(), error); //Rectify this quickly. I want to call the general loop.
+    game.m_killSDL();
+    return (int) error;
 }

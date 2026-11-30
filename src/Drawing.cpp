@@ -5,6 +5,7 @@
 #include <string>
 #include <iostream>
 #include <vector>
+#include "sdltypes.h"
 
 typedef Drawing::EventAcceptance EvAc;
 
@@ -26,12 +27,17 @@ ErrorCode Drawing::m_draw(){
     if(!m_renderer)
         return ErrorCode::SDL_RENDERER_NULL;
     for(GameObject* objectToDraw: m_queue){
-        ErrorHandling::checkForErrorStandardHierarchy(objectToDraw->m_draw(m_renderer), whatToReturn);
+        checkForError(objectToDraw->m_draw(m_renderer), whatToReturn);
+        if(m_mode == DrawingObject::ShallNotDrawToleranceMode::TOLERATE_SHALL_NOT_DRAW && whatToReturn == ErrorCode::SHALL_NOT_DRAW)
+            ErrorHandling::checkForErrorStandardHierarchy(ErrorCode::OK, whatToReturn);
     }
     return whatToReturn;
 }
 
-ErrorCode Drawing::m_handleEvent(const SDL_Event& event, ErrorList whatCanIIgnore){
+ErrorCode Drawing::m_handleEvent(const DrawingEvent& outerEvent, ErrorList whatCanIIgnore){
+    if(m_isAssociatedWithEvent(outerEvent) == false)
+        return ErrorCode::DRAWING_NOT_ASSOCIATED_WITH_EVENT;
+    const SDL_Event& event = outerEvent.event;
     if(m_acceptsEvents == EvAc::NONE){
         return ErrorCode::DRAWING_MUST_NOT_HANDLE_EVENTS;
     }
@@ -143,4 +149,10 @@ ErrorCode Drawing::m_updateDisplayingEverywhere(){
         ErrorHandling::checkForErrorStandardHierarchy(object->m_updateDisplaying(), error);
     }
     return error;
+}
+
+bool Drawing::m_isAssociatedWithEvent(const DrawingEvent& event) const{
+    if(m_drawingID == DrawingID::DEFINED_BY_WINDOW_ID)
+        return event.drawingID == DrawingID::DEFINED_BY_WINDOW_ID && SDL_GetWindowIDFromEvent(event.event) == SDL_GetWindowID(SDL_RenderGetWindow(m_renderer));
+    return DrawingObject::m_isAssociatedWithEvent(event);
 }

@@ -95,6 +95,7 @@ std::string toString(ObjectData::ScaleValue val){
         return "SCALE_DUMMY_VALUE";
     }
     std::string str = "SCALE_" + std::to_string((int) val);
+    return str;
 }
 
 ErrorCode Scale::m_setState(ObjectData::State newState){

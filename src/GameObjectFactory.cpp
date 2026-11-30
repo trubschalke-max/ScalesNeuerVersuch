@@ -50,6 +50,7 @@ GameObject* GameObjectFactory::m_createGameObject(const Recipe& recipe){
         obj->m_setID(m_nextGameObjectID++);
         obj->m_setLongevity(recipe.longevity);
         obj->m_setHandlingMode(recipe.handlingMode);
+        obj->m_setDrawAtAll(m_shallDrawAtAll);
         return obj;
     } catch(const InvalidRecipeException& e){
         throw;

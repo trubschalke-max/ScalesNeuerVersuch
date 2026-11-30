@@ -22,6 +22,8 @@ ErrorCode CompositeDrawing::m_draw(std::vector<int>& playerIDs){
     for(auto& playerID : playerIDs){
         if(m_drawings.find(playerID) == m_drawings.end()){
             checkForErrorStandardHierarchy(ErrorCode::INVALID_DRAWING_ID, error);
+            if(m_mode == DrawingObject::ShallNotDrawToleranceMode::TOLERATE_SHALL_NOT_DRAW)
+                checkForErrorStandardHierarchy(ErrorCode::OK, error);
             std::cerr<< "Invalid drawing ID: " << playerID << std::endl;
         }
         checkForErrorStandardHierarchy(m_drawings[playerID]->m_draw(), error);
@@ -65,20 +67,14 @@ ErrorCode CompositeDrawing::m_remove(Drawing* drawing, int playerID){
     return error;
 }
 
-ErrorCode CompositeDrawing::m_handleEvent(const SDL_Event& event, ErrorList whatCanIIgnore){//Right now, it is assumed that any event does only apply to one drawing at a time. I might later enforce this by an event acceptance member.
+ErrorCode CompositeDrawing::m_handleEvent(const DrawingObject::DrawingEvent& event, ErrorList whatCanIIgnore){//Right now, it is assumed that any event does only apply to one drawing at a time. I might later enforce this by an event acceptance member.
 try{
     ErrorCode error = ErrorCode::NOTHING_HAPPENED;
     for(auto& pair : m_drawings){
-        Uint32 windowID = SDL_GetWindowIDFromEvent(event);
-        if(windowID == -1){
-            throw std::logic_error("Unsupported SDL event supposed to be handled by CompositeDrawing.");
-        }
-        // Check if the event belongs to this window before passing it to the child drawing. (I forgot this!!!)
-        SDL_Window* window = SDL_RenderGetWindow(pair.second->m_Renderer());    
-        if(SDL_GetWindowID(window) != windowID){
+        ErrorCode childError = pair.second->m_handleEvent(event, whatCanIIgnore);
+        if(childError == ErrorCode::DRAWING_NOT_ASSOCIATED_WITH_EVENT){
             continue;
         }
-        ErrorCode childError = pair.second->m_handleEvent(event, whatCanIIgnore);
         if(childError == ErrorCode::DRAWING_MUST_NOT_HANDLE_EVENTS){
             return ErrorCode::DRAWING_MUST_NOT_HANDLE_EVENTS;
         }
@@ -150,4 +146,13 @@ ErrorCode CompositeDrawing::m_updateDisplayingEverywhere(){
         checkForErrorStandardHierarchy(pair.second->m_updateDisplayingEverywhere(), error);
     }
     return error;
+}
+
+bool CompositeDrawing::m_isAssociatedWithEvent(const DrawingObject::DrawingEvent& event) const{
+    for(auto& pair : m_drawings){
+        if(pair.second->m_isAssociatedWithEvent(event)){
+            return true;
+        }
+    }
+    return DrawingObject::m_isAssociatedWithEvent(event);
 }

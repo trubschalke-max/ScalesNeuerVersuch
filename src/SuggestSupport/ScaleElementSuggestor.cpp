@@ -34,13 +34,12 @@ Suggestor::Suggestion ScaleElementSuggestor::m_suggestForRelevantEvent(const SDL
         return toSuggest;
     ScaleData data = m_scaleElement->m_associatedScale->m_Data();
     ObjectData::ScaleValue selected = m_scaleElement->m_valueAt(event.button.x, event.button.y);
-    return m_suggestForSelection(data, selected);
+    return m_suggestForSelection(selected);
 }
 
-Suggestor::Suggestion ScaleElementSuggestor::m_suggestForSelection(ScaleData oldData, ObjectData::ScaleValue selection){
+Suggestor::Suggestion ScaleElementSuggestor::m_suggestForSelection(ObjectData::ScaleValue selection){
     Scale* scale = m_scaleElement->m_associatedScale;
     ScaleValue newSelection;
-    ObjectData::ScaleData newData = oldData;
     if(selection == scale->m_scaleValueForCommitting()){
         newSelection = Svalue::SCALE_COMMIT;
     }

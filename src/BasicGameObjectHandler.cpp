@@ -3,7 +3,7 @@
 #include "GameObject.hpp"
 #include <algorithm>
 
-BasicGameObjectHandler::BasicGameObjectHandler(DrawingObject* whatToDraw): EventHandler(whatToDraw)
+BasicGameObjectHandler::BasicGameObjectHandler(DrawingObject* whatToDraw, EventPoller* eventPoller): EventHandler(whatToDraw, eventPoller)
 {
     if(!whatToDraw){
         throw std::runtime_error("null drawing for game object event handler!");
@@ -18,7 +18,7 @@ BasicGameObjectHandler::~BasicGameObjectHandler()
 
 }
 
-EventHandler::HandlingResult BasicGameObjectHandler::m_handleRelevantEvent(const SDL_Event& event, EventHandler::HandlingClass diagnosis){//Diagnosis doesn't matter here
+EventHandler::HandlingResult BasicGameObjectHandler::m_handleRelevantEvent(const DrawingObject::DrawingEvent& event, EventHandler::HandlingClass diagnosis){//Diagnosis doesn't matter here
     ErrorCode error = m_whatToDraw->m_handleEvent(event);
     switch(error){
         case ErrorCode::OK:
@@ -38,7 +38,8 @@ ErrorCode BasicGameObjectHandler::m_enter(){
 }
 
 EventHandler::HandlingClass BasicGameObjectHandler::m_classify(const SDL_Event& event){
-    if(std::find(GameObject::s_sdlEventTypesRelevantForGameObjects().begin(), GameObject::s_sdlEventTypesRelevantForGameObjects().end(), event.type) != GameObject::s_sdlEventTypesRelevantForGameObjects().end())
+    auto relevantEventTypes = GameObject::s_sdlEventTypesRelevantForGameObjects();
+    if(std::find(relevantEventTypes.begin(), relevantEventTypes.end(), event.type) != relevantEventTypes.end())
         return UNSPECIFIED;
     return IRRELEVANT;
 }
