@@ -1,6 +1,5 @@
 #include <gtest/gtest.h>
 
-/*
     std::vector<ObjectData::ScaleValue> suggestions;
     for(int i = 0; i < 3; ++i){
         auto scaleValue = ObjectData::ScaleValue(ObjectData::ScaleValue::SCALE_1);
@@ -31,4 +30,3 @@
     m_suggestionQueue.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
     m_suggestionQueue.front()->playerID = PlayerID::PLAYER_2;
     m_suggestionQueue.front()->selectedWordValue = std::make_unique<ObjectData::ExplainableSetValue>(ObjectData::ExplainableSetValue::EXSET_14);
-*/

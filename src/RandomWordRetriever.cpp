@@ -137,7 +137,7 @@ ErrorCode RandomWordRetriever::m_retrieveInternally(int howMany, const std::stri
 }
 
 ErrorCode RandomWordRetriever::m_retrievePairInternally(const std::string& wordPoolName, WordPair& wordPair){
-    if(m_wordPairPools.find( wordPoolName) == m_wordPairPools.end()){
+    if(m_wordPairPools.find(wordPoolName) == m_wordPairPools.end()){
         m_wordPairPools[wordPoolName] = std::vector<WordPair>();
     }
     if(m_wordPairsAlreadyRetrieved.find(wordPoolName) == m_wordPairsAlreadyRetrieved.end() && (m_mode & Mode::NO_REPEATED_RETRIEVALS) != Mode::ZERO){
