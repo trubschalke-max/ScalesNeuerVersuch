@@ -10,9 +10,11 @@ int main(int argv, char** args)
 //Second note to myself: When initializing the round, pass the game objects to the players (and create them)
     ErrorCode error = ErrorCode::OK;
     EventPoller eventPoller;
-    Game game(4, eventPoller);
+    RandomNumberGenerator randomNumberGenerator;
+    Game game(4, eventPoller, randomNumberGenerator);
     checkForError(game.m_initSDL(), error);
-    checkForError(game.m_simpleTest(), error); //Rectify this quickly. I want to call the general loop.
+    checkForError(game.m_fullRoundProcess(-1), error); //Rectify this quickly. I want to call the general loop.
+    game.m_killGame();
     game.m_killSDL();
     return (int) error;
 }

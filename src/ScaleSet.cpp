@@ -55,3 +55,11 @@ std::string toString(ScaleSet::Topic topic){
         default: throw std::invalid_argument("Unsupported topic");
     }
 }
+
+std::string toString(ScaleSet::ScaleType type){
+    switch(type) {
+        case ScaleSet::ScaleType::RANDOM_PAIR: return "SCALETypeRandomPair";
+        case ScaleSet::ScaleType::OPPOSITE: return "SCALETypeOpposite";
+        default: throw std::invalid_argument("Unsupported scale type");
+    }
+}

@@ -44,7 +44,7 @@ EventHandler::HandlingClass BasicGameObjectHandler::m_classify(const SDL_Event& 
     return IRRELEVANT;
 }
 
-const Suggestor::Suggestion*BasicGameObjectHandler::m_retrieveSuggestion(){
+OptionalSuggestion BasicGameObjectHandler::m_retrieveSuggestion(){
     return m_whatToDraw->m_retrieveSuggestion();
 }
 

@@ -18,6 +18,9 @@
                 "CMAKE_MAKE_PROGRAM": "C:/msys64/ucrt64/bin/ninja.exe",
                 "CMAKE_PREFIX_PATH": "C:/msys64/ucrt64",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            },
+            "warnings": {
+                "deprecated": false
             }
         }
     ],

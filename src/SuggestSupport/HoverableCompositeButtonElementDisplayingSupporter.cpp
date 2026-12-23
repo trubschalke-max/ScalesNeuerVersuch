@@ -42,11 +42,23 @@ ErrorCode CompSupp::m_changeDisplayingDueTo(const SDL_Event& event){
 }
 
 ErrorCode CompSupp::m_updateDisplaying(){
-    ErrorCode rawEC = m_element->m_refreshButtonsActiveness();
+    ErrorCode rawEC = ErrorCode::OK;
+    if(m_needsFullRefresh()){
+        if(m_element->m_versionOfData() == ObjectData::VersionNumber::ERROR_VERSION){
+            return ErrorCode::INVALID_VERSION;
+        }
+        checkForError(m_element->m_createButtons(), rawEC);
+    }
+    else{
+        checkForError(m_element->m_refreshButtonsActiveness(), rawEC);
+    }
     if(rawEC != ErrorCode::OK)
         return rawEC;
     return ErrorCode::MERELY_VISUAL_IMPLICATIONS;
+}
 
+bool CompSupp::m_needsFullRefresh() const{
+    return !match(m_element->m_versionOfData(), m_versionAtLastRefresh);
 }
 
 

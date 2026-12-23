@@ -9,13 +9,14 @@ using ObjectData::Explainable;
 using ObjectData::WordState;
 using ObjectData::Activeness;
 
-ExplainableSetElement::ExplainableSetElement(ObjectData::PlayerID playerID, int x, int y, ExplainableSet* explainables, bool forExplainingPlayer, Layer layer): Comp(playerID, x, y, layer), m_explainables(explainables), m_forExplainingPlayer(forExplainingPlayer)
+ExplainableSetElement::ExplainableSetElement(ObjectData::PlayerID playerID, int x, int y, ExplainableSet* explainables, bool forExplainingPlayer, Layer layer): Comp(playerID, x, y, layer), m_explainableSet(explainables), m_forExplainingPlayer(forExplainingPlayer)
 {
     m_colors = s_standardColors();
   if(m_createButtons() != ErrorCode::OK){
         throw std::runtime_error("Unable to create buttons for scale!");
     }
     m_suggestor = std::make_unique<ExplainableSetElementSuggestor>(this);
+    m_displayingSupporter->m_setVersionAtLastRefresh(m_versionOfData());
 }
 
 ExplainableSetElement::~ExplainableSetElement()
@@ -52,7 +53,8 @@ ExplainableSetValue ExplainableSetElement::m_valueAt(int x, int y){//This assume
 }
 
 ErrorCode ExplainableSetElement::m_createButtons(){
-    const auto& explainables = m_explainables->m_Explainables();
+    m_buttons.clear();
+    const auto& explainables = m_explainableSet->m_Explainables();
     int buttonHeight = 30;
     int buttonWidth = 200;
     for(int i(0); i < explainables.size(); ++i){
@@ -61,7 +63,9 @@ ErrorCode ExplainableSetElement::m_createButtons(){
         SDL_Rect rect {m_x + (i/maxYSteps)*buttonWidth, m_y + (i % maxYSteps) * buttonHeight, buttonWidth, buttonHeight};
         ObjectData::Activeness activeness = m_figureOutActiveness(explainable.state);
         m_buttons.emplace_back(std::make_unique<HoverableButtonElement>(m_playerID, rect, explainable.word, m_colors.basicColors, m_colors.furtherColors, GameObject::DEFAULT_LAYER, activeness));
+        m_buttons.back()->m_setID(ObjectData::GameObjectID::ANONYMOUS_GAME_OBJECT_ID);
     }
+
     return ErrorCode::OK;
 }
 
@@ -102,23 +106,19 @@ ErrorCode ExplainableSetElement::m_putIntoEffect(const Suggestor::Suggestion& su
     ErrorCode error =m_handleWordSelectionSuggestion(*suggestion.selectedWordValue);
     if(error == ErrorCode::OK || error == ErrorCode::SUCCESS || error == ErrorCode::CORRECT_WORD_WAS_JUST_SELECTED){
         error = ErrorCode::OK;
-        ErrorHandling::checkForErrorStandardHierarchy(m_refreshButtonsActiveness(), error); 
         return error;
     }
     if(error == ErrorCode::INVALID_WORD_SELECTION || error == ErrorCode::WORD_ALREADY_TRIED || error == ErrorCode::CORRECT_WORD_ALREADY_SELECTED){
         error = ErrorCode::NOTHING_HAPPENED;
-        ErrorCode refreshError = m_refreshButtonsActiveness();
-        if(refreshError != ErrorCode::OK)
-            error = refreshError;
         return error;
     }
     throw std::logic_error("Something went wrong in ExplainableSetElement::m_putIntoEffect(): Unhandled error code");
 }
 
 ErrorCode ExplainableSetElement::m_refreshButtonsActiveness(){
-    const auto& explainables = m_explainables->m_Explainables();
+    const auto& explainables = m_explainableSet->m_Explainables();
     if(explainables.size() != m_buttons.size()){
-        throw std::logic_error("Inconsistent sizes between explainables and buttons"); //This should not happen, because the buttons are created based on the explainables, and the explainables should not change in size.
+        throw std::logic_error("Inconsistent sizes between explainables and buttons: " + std::to_string(explainables.size()) + " vs " + std::to_string(m_buttons.size())); //This should not happen, because the buttons are created based on the explainables, and the explainables should not change in size.
     }
     for(int i(0); i < explainables.size(); ++i){ //For debugging purposes, conditional breakpoints might be a sound approach to not go through this too often.
         auto& button = m_buttons[i];
@@ -132,11 +132,18 @@ ErrorCode ExplainableSetElement::m_refreshButtonsActiveness(){
 }
 
 ErrorCode ExplainableSetElement::m_handleExplainableSetSuggestion(const std::vector<Explainable>& suggestions){
-    throw std::logic_error("Handling of explainable set suggestions is not yet implemented.");
+    if(m_explainableSet->m_coincidesWith(suggestions))
+        return ErrorCode::NOTHING_HAPPENED;
+    //This is, until now, a little unsafe. In the future, I might do better.
+    ObjectData::VersionNumber newVersion = m_explainableSet->m_Version();
+    *m_explainableSet = ExplainableSet(suggestions);
+    m_explainableSet->m_setVersion(++newVersion);
+
+    return ErrorCode::OK;
 }
 
 ErrorCode ExplainableSetElement::m_handleWordSelectionSuggestion(ExplainableSetValue selectedValue){
-    ErrorCode error = m_explainables->m_guess(selectedValue);
+    ErrorCode error = m_explainableSet->m_guess(selectedValue);
     if(error == ErrorCode::SUCCESS || error == ErrorCode::CORRECT_WORD_WAS_JUST_SELECTED){//This would lead to many implications for the game itself, but they are not yet implemented. For now, I will just refresh the buttons' activeness.
         return m_refreshButtonsActiveness();
     }
@@ -147,7 +154,8 @@ bool ExplainableSetElement::m_isRelevant(const Suggestor::Suggestion& suggestion
     switch(suggestion.radicality){
         case Suggestor::Suggestion::Radicality::FULL_CHANGE://This is a little easier than for scales, because there do not seem to be multiple sets of explainables.
             if(suggestion.explainables && !suggestion.explainables->empty())
-                return true;
+                if(!m_explainableSet->m_coincidesWith(*suggestion.explainables))
+                    return true;
             return false;
         case Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY:
             if(suggestion.selectedWordValue)
@@ -156,4 +164,8 @@ bool ExplainableSetElement::m_isRelevant(const Suggestor::Suggestion& suggestion
         default:
             throw std::logic_error("Unhandled radicality in ExplainableSetElement::m_isRelevant()");
     }
+}
+
+ObjectData::VersionNumber ExplainableSetElement::m_versionOfData() const{
+    return m_explainableSet ? m_explainableSet->m_Version() : ObjectData::VersionNumber::ERROR_VERSION;
 }

@@ -116,3 +116,7 @@ std::vector<PlayerStateIndicatingElement::ButtonType> PlayerStateIndicatingEleme
         ButtonType::EXPECTED_POINTS
     };
 }
+
+ObjectData::VersionNumber PlayerStateIndicatingElement::m_versionOfData() const{
+    return ObjectData::VersionNumber::UNKNOWN_VERSION;
+}

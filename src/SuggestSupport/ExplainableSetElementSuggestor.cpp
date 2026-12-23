@@ -25,7 +25,7 @@ Suggestor::Suggestion ExplainableSetElementSuggestor::m_suggestForRelevantEvent(
         return toSuggest;
     }
     ExplainableSetValue selected = m_element->m_valueAt(event.button.x, event.button.y);
-    toSuggest.selectedWordValue = std::make_unique<ExplainableSetValue>(selected);
+    toSuggest.selectedWordValue.emplace(selected);
     return toSuggest; //Right now, the explainable set element does not know if it is allowed to actually alter the explainables. Don't overestimate the meaning of a suggestion.
 }
 

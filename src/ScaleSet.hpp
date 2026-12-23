@@ -5,6 +5,7 @@
 #include <map>
 #include "Scale.hpp"
 #include <memory>
+#include "nlohmann/json_fwd.hpp"
 
 class RandomWordRetriever;
 
@@ -49,8 +50,13 @@ public:
     ScaleSet(std::vector<std::unique_ptr<Scale>>&& scales);
     ~ScaleSet();
     const std::vector<Scale*>& m_getRawScales() const { return m_rawScales; }
+    friend nlohmann::json to_json(const ScaleSet& scaleSet);
 };
 
 std::string toString(ScaleSet::Topic topic);//The standard string representation for ScaleSet topics. Normally, this will return a string like "SCALETopicGeneral" or "SCALETopicOpposites".
+std::string toString(ScaleSet::ScaleType type);
+nlohmann::json to_json(const ScaleSet::ScaleType& type);
+nlohmann::json to_json(const ScaleSet::Topic& topic);
+nlohmann::json to_json(const ScaleSet& scaleSet);
 
 #endif

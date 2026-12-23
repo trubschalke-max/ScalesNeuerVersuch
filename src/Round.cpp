@@ -2,18 +2,14 @@
 #include "ExplainableSet.hpp"
 #include <algorithm>
 #include "GuessingDataCreator.hpp"
-
-// C++ program to generate a random number in a range
-
 #include <iostream>
 #include <random>
-using namespace std;
 using ObjectData::ExplainableSetValue;
 #include "Graphics.hpp"
 #include "Player.hpp"
  
 
-Round::Round(int nr, PlayerID explainingPlayer, const std::vector<PlayerID>& players, unsigned short int scalesCount, unsigned short int explainablesCount, unsigned short int scaleMaxValue):    m_scalesCount(scalesCount),    m_explainablesCount(explainablesCount), m_scaleMaxValue(scaleMaxValue)
+Round::Round(int nr, PlayerID explainingPlayer, const std::vector<PlayerID>& players, unsigned short int scalesCount, unsigned short int explainablesCount, unsigned short int scaleMaxValue):  m_suggestionValidator(this), m_scalesCount(scalesCount),    m_explainablesCount(explainablesCount), m_scaleMaxValue(scaleMaxValue)
 {
     m_roundData = std::make_unique<RoundData>();
     m_roundData->explainingPlayer = explainingPlayer;
@@ -42,33 +38,35 @@ unsigned short int Round::m_generateCorrectExplainableValue(){
     return (unsigned short int)(distrib(gen));
 }
 
-ErrorCode Round::m_validate(const Suggestor::Suggestion& suggestion){
-    //This is not all. But I will implement the short version: Scale selections from the explaining player, word selections from the other players. The first check will be if the suggestion is not trivially invalid, i.e. its own validate method returns an error.
+ErrorCode Round::m_validate(const Suggestor::Suggestion& suggestion){//In the future, I'll need to introduce new game objects, or at least new explainable sets or scale data. In that case, I'll need for some new negative placeholder ids (possibly, I'll call it UPCOMING_NEW_SCALE_ID or similar. If a game object needs to be created, such a placeholder id will also be the right one to use)
     ErrorCode error = ErrorCode::OK;
-    auto scales = m_roundData->m_getRawScales();
     checkForError(m_sanityCheck(), error);
-
     checkForError(suggestion.m_validate(), error);
+
+   const auto invalidGameObjectIDs = {ObjectData::GameObjectID::DUMMY_GAME_OBJECT_ID, ObjectData::GameObjectID::ANONYMOUS_GAME_OBJECT_ID, ObjectData::GameObjectID::NO_GAME_OBJECT_ID}; //Maybe in the future, something anonymous will be permitted. But for now, I don't permit it.
+    if(std::find(invalidGameObjectIDs.begin(), invalidGameObjectIDs.end(), suggestion.target) != invalidGameObjectIDs.end()){
+        if(suggestion.target == ObjectData::GameObjectID::NO_GAME_OBJECT_ID)
+            return ErrorCode::NO_GAME_OBJECT_ID;
+        return ErrorCode::INVALID_GAME_OBJECT_ID;
+    }
+
+    if(suggestion.scaleSelection){
+        checkForError(m_suggestionValidator.m_validateScaleSelection(suggestion), error);
+        
+    }
+
     if(suggestion.playerID != PlayerID::PLAYER_NONE && std::find(m_roundData->players.begin(), m_roundData->players.end(), suggestion.playerID) == m_roundData->players.end()){
         return ErrorCode::INVALID_PLAYER_ID;
     }
-    if(suggestion.scaleSelection){
-        if(suggestion.playerID != m_roundData->explainingPlayer){
-            return ErrorCode::INVALID_PLAYER_FOR_SCALE;
-        }
-    }
-    //I gave up the protection against ALREADY_COMMITTED for scale selections. That will have to be handled by the ScaleElements themselves.
+    
     if(suggestion.selectedWordValue){
-        if(suggestion.playerID != m_roundData->guessingPlayer){
-            return ErrorCode::INVALID_PLAYER_FOR_SELECTED_WORD;
-        }
-        if(m_roundData->explainableSet->m_contains(*suggestion.selectedWordValue) == false){
-            return ErrorCode::INVALID_SELECTED_WORD;
-        }
-        if(m_roundData->m_areAllScalesCommitted() == false){
-            return ErrorCode::SCALES_NOT_COMMITTED;
-        }
+        checkForError(m_suggestionValidator.m_validateWordSelection(suggestion), error);
     }
+
+    if(suggestion.scaleData){
+        checkForError(m_suggestionValidator.m_validateScaleData(suggestion), error);
+    }
+
     return error;
 }
 
@@ -159,6 +157,7 @@ ErrorCode Round::m_addScaleElementRecipeForPlayer(PlayerID player, Scale* scale,
     recipe.scale = scale;
     recipe.isForExplainingPlayer = (player == m_roundData->explainingPlayer);
     recipe.type = GameObjectType::SCALE_ELEMENT;
+    recipe.handlingMode = recipe.isForExplainingPlayer ? GameObject::HandlingMode::DRAW | GameObject::HandlingMode::DISPLAY | GameObject::HandlingMode::APPLY | GameObject::HandlingMode::SUGGEST : GameObject::HandlingMode::DRAW | GameObject::HandlingMode::DISPLAY;
     recipes.push_back(std::move(recipe));
     return ErrorCode::OK;
 }
@@ -168,6 +167,7 @@ ErrorCode Round::m_addExplainableSetElementRecipeForPlayer(PlayerID player, Expl
     recipe.playerID = player;
     recipe.isForExplainingPlayer = (player == m_roundData->explainingPlayer);
     recipe.type = GameObjectType::EXPLAINABLE_SET_ELEMENT;
+    recipe.handlingMode = GameObject::HandlingMode::DRAW | GameObject::HandlingMode::DISPLAY | GameObject::HandlingMode::APPLY | GameObject::HandlingMode::SUGGEST;
     recipe.exSet = explainableSet;
     recipes.push_back(std::move(recipe));
     return ErrorCode::OK;
@@ -222,7 +222,7 @@ ErrorCode Round::m_reactToSuggestion(const Suggestor::Suggestion& suggestion, Er
         }
     }
     if(error != ErrorCode::OK && error != ErrorCode::NOTHING_HAPPENED){
-        throw std::runtime_error("Error occurred during suggestion handling: " + std::to_string(static_cast<int>(error)));
+        throw std::runtime_error("Error occurred during suggestion handling: " + toString(error));
     }
     return error;
 }
@@ -290,11 +290,11 @@ ErrorCode error = ErrorCode::OK;
         ObjectData::PlayerID playerID = pair.first;
         int playerPoints = pair.second;
         if(playerPoints != 0){
-            m_suggestionsLeftToHandle.push_front(std::make_unique<Suggestor::Suggestion>());
-            m_suggestionsLeftToHandle.front()->pointsIncrease = playerPoints;
-            m_suggestionsLeftToHandle.front()->playerID = playerID;
-            m_suggestionsLeftToHandle.front()->applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
-            m_suggestionsLeftToHandle.front()->radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
+            m_suggestionsLeftToHandle.emplace_front();
+            m_suggestionsLeftToHandle.front().pointsIncrease = playerPoints;
+            m_suggestionsLeftToHandle.front().playerID = playerID;
+            m_suggestionsLeftToHandle.front().applicability = Suggestor::Suggestion::ApplicabilityType::ONCE;
+            m_suggestionsLeftToHandle.front().radicality = Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY;
         }
     }
 
@@ -325,16 +325,16 @@ bool Round::RoundData::m_isCorrectlyGuessed() const{
 std::map<ObjectData::PlayerID, int> Round::RoundData::m_determinePoints(bool guesserHasGuessedAlready) const{
     std::map<ObjectData::PlayerID, int> points;
     int guessingplayerIndex;
-    int playerIndex = 0;
+//Löschen    int playerIndex = 0;
     bool committed = m_areAllScalesCommitted();
     const int guessersCount = static_cast<int>(players.size()) - 1; // Exclude the explaining player from the guessers count.
     for(const auto& player : players){
         guessingplayerIndex = m_indexOfPlayer(player);
         points[player] = 0; 
         if(!committed)
-            continue; // Skip scoring for players if not all scales are committed.
+            continue; // Skip scoring for players if not all scales are committed. 
         //Question: Who guessed it wrong?
-        //One point for each incorrect guess, minus three points for a correct guess. The explaining player gets the maximum amount of points minus one. But every guess gives points, so it is effectively -2 instead of +1.
+        //One point for each incorrect guess, minus three points for a correct guess. The explaining player gets the maximum amount of points plus one, minus three if a correct guess was made. But every guess gives points, so it is effectively -2 instead of +1.
         if((player == guessingPlayer || player == explainingPlayer) && m_isCorrectlyGuessed()){
             points[player] -= 3; // Minus three points for a correct guess.
         }
@@ -344,11 +344,11 @@ std::map<ObjectData::PlayerID, int> Round::RoundData::m_determinePoints(bool gue
             points[player] += pointsForPlayer;
         }
         if(player == explainingPlayer){
-            int pointsForExplainingPlayer = m_numberOfGuessesMade() / guessersCount + 1; //The idea is that the explaining player gets one extra point on top of the average guesses made by the guessers. If the guessers hit the correct word, he's already lost three points.
+            int pointsForExplainingPlayer = m_numberOfGuessesMade() / guessersCount + 1; //The idea is that the explaining player gets the average points made by the guessers, rounded up. (plus one in case it's shared equally) If the guessers hit the correct word, he's already lost three points.
             points[player] += pointsForExplainingPlayer;
         }
 
-        ++playerIndex;
+//Löschen        ++playerIndex;
 
     }
     return points;

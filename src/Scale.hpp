@@ -7,16 +7,14 @@
 #include "GameObject.hpp"
 #include "ObjectData.hpp"
 
-class Scale{
+class Scale: public ObjectData::Versionable{
 public: 
 private:
-    std::map<SDL_Renderer*, std::map<ObjectData::ScaleValue, SDL_Rect>> m_currentButtons;
     ObjectData::ScaleData m_data;
-
     
     public:
     Scale(std::string above, std::string below, ObjectData::ScaleValue selection = ObjectData::ScaleValue::SCALE_NO_VALUE);
-    Scale(const ObjectData::ScaleData& data);
+    Scale(const ObjectData::ScaleData& data, ObjectData::ScaleID id = ObjectData::ScaleID::ANONYMOUS_SCALE_ID); //If the id is not specified via data or id, it will be automatically assigned to the next available scale ID. If the id is specified, that id will be taken. If both are specified, id will win.
     virtual ~Scale();
     const ObjectData::ScaleData& m_Data() const{return m_data;}
     
@@ -29,9 +27,12 @@ private:
     bool m_contains(ObjectData::ScaleValue sv); //Returns true on any value between the minimum and maximum of the regular scale values (excluding further buttons, like m_scaleValueForCommitting() and m_scaleValueForUndoing())
 
     ErrorCode m_setState(ObjectData::State newState); //Sets the state of the scale. Possible return values: OK, FAILURE, INVALID_STATE, ALREADY_COMMITTED
+    friend nlohmann::json to_json(const Scale& scale);
 };
 
 typedef ObjectData::ScaleValue Svalue;
+
+nlohmann::json to_json(const Scale& scale);
 
 
 #endif // SCALE_HPP

@@ -9,7 +9,6 @@ DisplayingSupporter::DisplayingSupporter(GameObject* obj): m_associatedObject(ob
 
 DisplayingSupporter::~DisplayingSupporter()
 {
-    std::cout << "DisplayingSupporter destroyed for associated object: " << m_associatedObject << std::endl;
 }
 
 ErrorCode DisplayingSupporter::m_changeDisplayingDueTo(const SDL_Event& event){

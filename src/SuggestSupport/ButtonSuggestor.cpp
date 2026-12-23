@@ -15,13 +15,13 @@ Suggestor::Suggestion ButtonSuggestor::m_suggestForRelevantEvent(const SDL_Event
     //Suggest getting active iff clicked
     if(event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT){
         Suggestor::Suggestion suggestion;
-        suggestion.activeness = std::make_unique<Activeness>();
+        suggestion.activeness.emplace(Activeness());
         Activeness& activeness = *(suggestion.activeness);
         if(m_button->m_isHitBy(event.button.x, event.button.y)){
             activeness = (Activeness)((int) activeness | (int) Activeness::ACTIVE);
         }
         else 
-            activeness = (Activeness)((int) activeness ^ (int) Activeness::ACTIVE);
+            activeness = (Activeness)((int) activeness & ~(int) Activeness::ACTIVE);
         return suggestion;
     }
     return Suggestor::Suggestion::None();

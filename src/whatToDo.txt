@@ -1,2 +1,8 @@
-Make the game testable: 
-Variable drawAtAll for game objects, 
+Change isRelevant To m_isRelevantVirtual
+bool GameObject::m_isRelevant(const Suggestor::Suggestion& sugg){
+    //Check for target 
+    if(!match(sugg.target, m_id)){
+        return false;
+    }
+    return m_isRelevantVirtual(sugg);
+}

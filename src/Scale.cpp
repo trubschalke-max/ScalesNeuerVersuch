@@ -4,11 +4,30 @@
 using ObjectData::ScaleData;
 using ObjectData::ScaleValue;
 using ObjectData::State;
+using ObjectData::ScaleID;
+
+ScaleID nextScaleID = ScaleID::SCALEID_1;
 
 Scale::Scale(std::string above, std::string below, Svalue selection): m_data{above, below, selection}
-{}
+{
+    m_data.scaleID = nextScaleID;
+    nextScaleID = (ScaleID) ((int) nextScaleID + 1);
+}
 
-Scale::Scale(const ScaleData& data): m_data(data){}
+Scale::Scale(const ScaleData& data, ScaleID id): m_data(data){
+    if(id != ScaleID::ANONYMOUS_SCALE_ID && id != ScaleID::ANY_SCALE_ID && id != ScaleID::DUMMY_SCALE_ID && id != ScaleID::NO_SCALE_ID){
+        m_data.scaleID = id;
+    }
+    else{
+        if(data.scaleID != ScaleID::ANONYMOUS_SCALE_ID && data.scaleID != ScaleID::ANY_SCALE_ID && data.scaleID != ScaleID::DUMMY_SCALE_ID && data.scaleID != ScaleID::NO_SCALE_ID){
+            m_data.scaleID = data.scaleID;
+        }
+        else{
+            m_data.scaleID = nextScaleID;
+            nextScaleID = (ScaleID) ((int) nextScaleID + 1);
+        }
+    }
+}
 
 Scale::~Scale(){}
 

@@ -16,8 +16,11 @@ using ObjectData::ScaleValue;
 using ErrorHandling::checkForErrorStandardHierarchy;
 using ObjectData::PlayerID;
 
-Game::Game(int numberOfPlayers, EventPoller& eventPoller): m_gameDataGiver(*this), m_eventPoller(eventPoller)
+Game::Game(int numberOfPlayers, EventPoller& eventPoller, NumberGenerator& numberGenerator, std::map<ObjectData::PlayerID, PlayerUI::Mode> playerUIModes): m_gameDataGiver(*this), m_eventPoller(eventPoller), m_numberGenerator(numberGenerator), m_randomWordRetriever(numberGenerator), m_playerUIModes(playerUIModes)
 {
+    if(playerUIModes.empty())
+        for(int i = 0; i < numberOfPlayers; ++i)
+            m_playerUIModes[static_cast<ObjectData::PlayerID>(i + 1)] = PlayerUI::Mode::DEFAULT;
     m_gameData.numberOfPlayers = numberOfPlayers;
     m_init();
 }
@@ -27,17 +30,41 @@ Game::~Game()
 
 }
 
+std::string toString(Game::Continuation c){
+    switch(c){
+        case Game::Continuation::CONTINUE: return "CONTINUE";
+        case Game::Continuation::FINISH_GAME: return "FINISH_GAME";
+        case Game::Continuation::FINISH_ROUND: return "FINISH_ROUND";
+    }
+    return "UNKNOWN_CONTINUATION: "+std::to_string((int)c);
+}
+
+std::string toString(Game::SuggestionHandlingMode shm){
+    switch(shm){
+        case Game::SuggestionHandlingMode::POLL_ON_EMPTY_QUEUE: return "POLL_ON_EMPTY_QUEUE";
+        case Game::SuggestionHandlingMode::RETRIEVE_ONLINE: return "RETRIEVE_ONLINE";
+        case Game::SuggestionHandlingMode::STOP_ON_EMPTY_QUEUE: return "STOP_ON_EMPTY_QUEUE";
+    }
+    return "UNKNOWN_SUGGESTION_HANDLING_MODE: "+std::to_string((int)shm);
+}
+
+std::string toString(Game::SuggestionLoggingMode mode){
+    switch(mode){
+        case Game::SuggestionLoggingMode::NONE: return "NONE";
+        case Game::SuggestionLoggingMode::INTO_HISTORY: return "INTO_HISTORY";
+        case Game::SuggestionLoggingMode::LOG: return "LOG";
+    }
+    return "UNKNOWN_SUGGESTION_LOGGING_MODE: "+std::to_string((int)mode);
+}
+
 void Game::m_killSDL()
 {
-    //m_mainWindow.reset(0);
     m_theFont.reset(0);
     TTF_Quit();
     SDL_Quit();
 }
 
 void Game::m_init(){
-    //m_mainWindow = std::make_unique<Window>(windowName);
-    //m_mainWindow->m_init();
     checkForError(m_initPlayers(), m_gameData.error);
     if(m_gameData.error != ErrorCode::OK){
         std::cout<<"Init players fail: "<<toString(m_gameData.error)<<std::endl;
@@ -55,64 +82,44 @@ void Game::m_init(){
     checkForError(m_randomWordRetriever.m_open("WordPools/words.json"), m_gameData.error);//This is temporary, replace with actual logic 
 }
 
-ErrorCode Game::m_simpleTest(){
+ErrorCode Game::m_fullRoundProcess(int maximumRoundsAllowed){
     try{
     ErrorCode error = ErrorCode::OK;
-    //     Scale scale("above", "below", ScaleValue::SCALE_1);
-    //     ScaleElement element(0, 100, &scale);
-    //     std::vector<int> words(24);
-    //     std::iota(words.begin(), words.end(), 0);
-
-    //     std::vector<std::string> wordStrings;
-    //     for(int i(0); i < words.size(); ++i){
-    //         wordStrings.push_back(std::to_string(words[i]));
-    //     }
-    //     ExplainableSet explainables(wordStrings, ObjectData::ExplainableSetValue::EXSET_1);
-    //     ExplainableSetElement exel(500, 500, &explainables);
-    //     Drawing drawing(m_mainWindow->m_Renderer());
-    //     drawing.m_add(&element);
-    //     drawing.m_add(&exel);
-    //     BasicGameObjectHandler e(&drawing);
-    //     return e.m_eventLoop();
-    while(!m_gameData.lastRoundReached){
-        if(m_currentRound){
-            throw std::runtime_error("Current round exists when it should not.");
-            //checkForError(m_killRound(), m_gameData.error);
+    for(int round = 0; maximumRoundsAllowed == -1 || round < maximumRoundsAllowed; ++round){
+        if(!m_currentRound){
+            checkForError(m_initRound(), m_gameData.error);
         }
-        checkForError(m_initRound(), m_gameData.error);
-        std::map<PlayerID, std::vector<GameObjectFactory::Recipe>> recipeContainer;
-        checkForError(m_currentRound->m_createRoundElementRecipes(recipeContainer), m_gameData.error);
-        for(auto& pair : recipeContainer){
-            for(auto& recipe : pair.second){
-                auto player = m_players.at(pair.first);
-                checkForError(player->m_addRecipe(&recipe), m_gameData.error);
-                //Confirm readiness of scales and explainable sets associated with the recipe.
-            }
+        if(!m_roundElementsMade)
+            checkForError(m_addRoundElements(), m_gameData.error);
+        if(m_gameData.error != ErrorCode::OK){
+            std::cout<<"Add round elements fail: "<<toString(m_gameData.error)<<std::endl;
+            break;
         }
         checkForError(m_currentRound->m_confirmReadiness(), m_gameData.error);
+        if(m_gameData.error != ErrorCode::OK){
+            std::cout<<"Confirm readiness fail: "<<toString(m_gameData.error)<<std::endl;
+            break;
+        }
         checkForError(m_playRound(), m_gameData.error);
         if(m_gameData.error != ErrorCode::OK){
             std::cout<<"Play round fail: "<<toString(m_gameData.error)<<std::endl;
             break;
         }
-            checkForError(m_killRound(), m_gameData.error);
+        checkForError(m_killRound(), m_gameData.error);
+        if(m_gameData.error != ErrorCode::OK){
+            std::cout<<"Kill round fail: "<<toString(m_gameData.error)<<std::endl;
+            break;
+        }
     }
-
-    ErrorCode killError = m_killGame();
-    if(killError != ErrorCode::OK){
-        std::cout<<"Kill game fail: "<<toString(killError)<<std::endl;
-    }
-    if(m_gameData.error != ErrorCode::OK)
         return m_gameData.error;
-    else return killError;
     }
     catch(SDLQuitException& e){
         return e.m_error;
     }
-
 }
 
 ErrorCode Game::m_playRound(){
+try{
     if(!m_currentRound){
         return ErrorCode::NO_CURRENT_ROUND;
     }
@@ -121,20 +128,24 @@ ErrorCode Game::m_playRound(){
     if(!m_eventHandler)
         return ErrorCode::EVENT_HANDLER_NULL;
      while(finished == CONTINUE){
-        const Suggestor::Suggestion* sugg = m_currentSuggestion();
+        std::optional<Suggestor::Suggestion> sugg = m_fetchSuggestionFromQueue();
         checkForErrorStandardHierarchy(m_gameData.error, error);
         if(!sugg){//No suggestion made. This should normally not happen.
+            throw std::logic_error("No suggestion made by m_fetchSuggestionFromQueue()");
+        }
+        checkForError(m_handleSuggestion(*sugg), error);
+        m_logSuggestion(*sugg, error);
+        if(error == ErrorCode::IGNORE_THIS){
+            error = ErrorCode::OK;
             continue;
         }
-        ErrorCode validationRaw = m_currentRound->m_validate(*sugg);
-        ErrorCode validation = m_interpretValidationError(validationRaw);
-        if(validation == ErrorCode::OK){
-            checkForErrorStandardHierarchy(m_handleValidSuggestion(*sugg), error);
-        } else if(validation == ErrorCode::IGNORE_THIS){
+        if(error == ErrorCode::NOTHING_HAPPENED){
+            error = ErrorCode::OK;
             continue;
-        } else {
-            throw std::runtime_error("Unhandled validation error");
         }
+        if(error != ErrorCode::OK)
+            throw std::runtime_error("Unhandled validation error: " + toString(error));
+
         if(m_currentRound->m_isRoundFinished()){
             finished = FINISH_ROUND;
         }
@@ -147,8 +158,16 @@ ErrorCode Game::m_playRound(){
     }
     return ErrorCode::OK;
 }
+catch(NoSuggestionLeft& e){
+    return ErrorCode::NO_SUGGESTION_LEFT;
+}
+catch(SDLQuitException& e){
+    return e.m_error;
+}
+}
 
 ErrorCode Game::m_initRound(){
+    m_roundElementsMade = false;
     ErrorCode error = ErrorCode::OK;
     if(m_currentRound){
         return ErrorCode::OLD_ROUND_NOT_KILLED;
@@ -187,6 +206,7 @@ ErrorCode Game::m_killRound(){
     return ErrorCode::OK;
 }
 
+
 ErrorCode Game::m_initEventHandler(){
     if(m_eventHandler){
         return ErrorCode::EVENT_HANDLER_ALREADY_INITIALIZED;
@@ -214,7 +234,7 @@ ErrorCode Game::m_initPlayer(int index){//Note that a player (at least for now) 
     if(index <= 0 || index > m_gameData.numberOfPlayers){
         return ErrorCode::INVALID_PLAYER_INDEX;
     }
-    auto player = std::make_unique<Player>(static_cast<PlayerID> (index), m_figureOutPlayerName(static_cast<ObjectData::PlayerID>(index))); 
+    auto player = std::make_unique<Player>(static_cast<PlayerID> (index), m_figureOutPlayerName(static_cast<ObjectData::PlayerID>(index)), m_playerUIModes[static_cast<ObjectData::PlayerID>(index)]); 
     m_players[player->m_Data().playerID] = player.get();
     m_playerList.push_back(std::move(player));
     return ErrorCode::OK;
@@ -242,6 +262,8 @@ ErrorCode Game::m_interpretValidationError(ErrorCode error){
         case ErrorCode::INVALID_PLAYER_FOR_SCALE:
         case ErrorCode::INVALID_PLAYER_FOR_SELECTED_WORD:
         case ErrorCode::SCALES_NOT_COMMITTED:
+        case ErrorCode::INVALID_SCALE_SELECTION:
+        case ErrorCode::UNKNOWN_SCALE_ID:
             return ErrorCode::IGNORE_THIS;
         case ErrorCode::OK:
             return ErrorCode::OK;
@@ -281,25 +303,31 @@ ErrorCode Game::m_handleValidSuggestion(const Suggestor::Suggestion& suggestion)
     return error;
 }
 
-const Suggestor::Suggestion* Game::m_currentSuggestion(){
-    Suggestor::Suggestion* sugg = nullptr;
+OptionalSuggestion Game::m_fetchSuggestionFromQueue(){
     //Reset the current suggestion before entering the event loop.
     if(!m_suggestionQueue.empty()){
-        sugg = m_suggestionQueue.back().get();
-        std::swap(m_tmpSuggestion, m_suggestionQueue.back());
+        m_tmpSuggestion = std::move(m_suggestionQueue.back());
         m_suggestionQueue.pop_back();
-        return sugg;
+        return m_tmpSuggestion;
     }
     //The round's suggestions need to be checked for too. Right now, suggestions don't have  priority. Maybe they should.
     if(m_currentRound){
         auto& roundSuggestions = m_currentRound->m_suggestionsLeftToHandle;
         if(!roundSuggestions.empty()){
-            sugg = roundSuggestions.back().get();
-            std::swap(m_tmpSuggestion, roundSuggestions.back());
+            OptionalSuggestion sugg = roundSuggestions.back();
             roundSuggestions.pop_back();
             return sugg;
         }
     }
+
+    switch(m_suggestionHandlingMode){
+        case SuggestionHandlingMode::STOP_ON_EMPTY_QUEUE:
+            throw NoSuggestionLeft{};
+        case SuggestionHandlingMode::POLL_ON_EMPTY_QUEUE:
+            // In POLL_ON_EMPTY_QUEUE mode, we continue with the function
+            break;
+    }
+
     ErrorCode resetError = m_eventHandler->m_resetSuggestion();
     if(resetError != ErrorCode::OK && resetError != ErrorCode::NOTHING_HAPPENED){// I'm not sure if, other than for the first iteration, NOTHING_HAPPENED should occur though.
         checkForErrorStandardHierarchy(resetError, m_gameData.error);
@@ -366,4 +394,48 @@ ErrorCode Game::m_initSDL(){
     m_theFont = std::make_unique<Graphics::Font>(fontFilename);
     Graphics::theFont = m_theFont.get();
     return error;
+}
+
+ErrorCode Game::m_addRoundElements(){
+    ErrorCode error = ErrorCode::OK;
+    std::map<PlayerID, std::vector<GameObjectFactory::Recipe>> recipeContainer;
+    checkForError(m_currentRound->m_createRoundElementRecipes(recipeContainer), m_gameData.error);
+    for(auto& pair : recipeContainer){
+        for(auto& recipe : pair.second){
+            auto player = m_players.at(pair.first);
+            checkForError(player->m_addRecipe(&recipe), m_gameData.error);
+            //Confirm readiness of scales and explainable sets associated with the recipe.
+        }
+    }
+    if(error == ErrorCode::OK)
+        m_roundElementsMade = true;
+    return error;
+}
+
+ErrorCode Game::m_handleSuggestion(const Suggestor::Suggestion& suggestion){
+    ErrorCode validationRaw = m_currentRound->m_validate(suggestion);
+    ErrorCode validation = m_interpretValidationError(validationRaw);
+    if(validation == ErrorCode::OK){
+        return m_handleValidSuggestion(suggestion);
+    } else if(validation == ErrorCode::IGNORE_THIS){
+        return ErrorCode::IGNORE_THIS;
+    } else {
+        throw std::runtime_error("Unhandled validation error: " + toString(validation));
+    }
+}
+
+void Game::m_logSuggestion(const Suggestor::Suggestion& suggestion, ErrorCode error){
+    switch(m_suggestionLoggingMode){
+        case SuggestionLoggingMode::NONE:
+            break;
+        case SuggestionLoggingMode::INTO_HISTORY:
+            // Add the suggestion to the history (assuming m_gameData has a history container)
+            m_gameData.suggestionHistory.emplace_back(suggestion, error);
+            break;
+        case SuggestionLoggingMode::LOG:
+            std::cout << "Suggestion: " << toString(suggestion) << ", Error: " << toString(error) << std::endl;
+            break;
+        default:
+            throw std::runtime_error("Unhandled suggestion logging mode: " + std::to_string(static_cast<int>(m_suggestionLoggingMode)));
+        }
 }

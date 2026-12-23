@@ -6,16 +6,19 @@
 #include "ExplainableSetElement.hpp"
 #include "PlayerStateIndicatingElement.hpp"
 
-PlayerUI::PlayerUI(std::string playerName, Player* player): m_playerName(playerName), m_associatedWindow(playerName), m_associatedDrawing(nullptr), m_associatedPlayer(player)
+PlayerUI::PlayerUI(std::string playerName, Player* player, PlayerUI::Mode mode): m_playerName(playerName), m_associatedDrawing(nullptr), m_associatedPlayer(player), m_mode(mode)
 {
     if(!m_associatedPlayer)
         throw std::invalid_argument("Associated player cannot be null.");
-    ErrorCode error = m_associatedWindow.m_init();
-    if(error != ErrorCode::OK){
-        std::cerr << "Error initializing associated window: " << toString(error) << std::endl;
-        throw std::runtime_error("Failed to initialize associated window.");
+    if(containsFlags(m_mode, PlayerUI::Mode::DRAW)){
+        m_associatedWindow.emplace(playerName);
+        ErrorCode error = m_associatedWindow->m_init();
+        if(error != ErrorCode::OK){
+            std::cerr << "Error initializing associated window: " << toString(error) << std::endl;
+            throw std::runtime_error("Failed to initialize associated window.");
+        }
+        m_associatedDrawing.m_setRenderer(m_associatedWindow->m_Renderer());
     }
-    m_associatedDrawing.m_setRenderer(m_associatedWindow.m_Renderer());
 }
 
 PlayerUI::~PlayerUI()
@@ -65,5 +68,15 @@ void PlayerUI::m_clear(){
 }
 
 void PlayerUI::m_resetRoundBasedShifts(){
-    m_nextScaleElementX = 0;
+    if(m_associatedWindow)
+        m_nextScaleElementX = 0;
 }
+
+std::string toString(PlayerUI::Mode mode){
+    switch(mode){
+        case PlayerUI::Mode::NONE: return "NONE";
+        case PlayerUI::Mode::DRAW: return "DRAW";
+        default: return "UNKNOWN: " + std::to_string(static_cast<int>(mode));
+    }
+}
+

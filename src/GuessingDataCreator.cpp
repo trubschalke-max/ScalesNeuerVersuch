@@ -2,6 +2,8 @@
 #include "RandomWordRetriever.hpp"
 #include <iostream>
 #include <algorithm>
+#include "NumberGenerator.hpp"
+
 
 using ScaleType = ScaleSet::ScaleType;
 
@@ -105,11 +107,10 @@ std::vector<int> GuessingDataCreator::m_createCorrectValuesIntVector(const Expla
     if(recipe->correctCount <= 0)
         throw std::invalid_argument("Correct count must be greater than zero");
     //Randomly select correct values based on the recipe.
-    auto& randomGenerator = m_randomWordRetriever->m_RandomEngine();
+    auto& randomGenerator = m_randomWordRetriever->m_NumberGenerator();
 
     for(int i = 0; i < recipe->correctCount; ++i){
-        std::uniform_int_distribution<int> distribution(0, recipe->wordCount - 1 - i);
-        int index = distribution(randomGenerator);
+        int index = randomGenerator.m_generateIntNumber(0, recipe->wordCount - 1 - i);
         // Ensure the index is unique among already correct indices
         auto it = std::lower_bound(correctValues.begin(), correctValues.end(), index);
         correctValues.insert(it, index + std::distance(correctValues.begin(), it)); //This adjusts the index by the number of already correct indices that are lower.

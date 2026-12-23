@@ -25,7 +25,7 @@ public:
         ObjectData::Activeness activeness = ObjectData::Activeness::PASSIVE;
         GameDataGiver* gameDataGiver;
         GameObject::Longevity longevity = GameObject::ONE_ROUND_LONG;
-        GameObject::HandlingMode handlingMode = GameObject::HandlingMode::SUGGEST; 
+        GameObject::HandlingMode handlingMode = GameObject::HandlingMode::SUGGEST ; 
         Player* player = nullptr;
     };
     class InvalidRecipeException: public std::logic_error {

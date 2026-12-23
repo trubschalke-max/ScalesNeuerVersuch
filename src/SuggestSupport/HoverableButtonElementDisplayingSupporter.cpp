@@ -10,7 +10,7 @@ Supp::HoverableButtonElementDisplayingSupporter(HoverableButtonElement* button):
 
 Supp::~HoverableButtonElementDisplayingSupporter()
 {
-    std::cout << "Destroying HoverableButtonElementDisplayingSupporter" << std::endl;
+    /*std::cout << "Destroying HoverableButtonElementDisplayingSupporter" << std::endl;*/
 }
 
 ErrorCode Supp::m_changeDisplayingDueTo(const SDL_Event& event){

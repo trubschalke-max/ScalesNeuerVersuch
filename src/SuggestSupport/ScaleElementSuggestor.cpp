@@ -50,7 +50,7 @@ Suggestor::Suggestion ScaleElementSuggestor::m_suggestForSelection(ObjectData::S
         newSelection = selection;
     }
     Suggestion whatToReturn;
-    whatToReturn.scaleSelection = std::make_unique<ObjectData::ScaleValue>(newSelection);
+    whatToReturn.scaleSelection.emplace(newSelection, scale->m_Data().scaleID);
     whatToReturn.target = m_scaleElement->m_id;
     return whatToReturn;
 }

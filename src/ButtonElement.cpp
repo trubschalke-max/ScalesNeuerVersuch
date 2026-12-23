@@ -25,7 +25,7 @@ ErrorCode ButtonElement::m_draw(SDL_Renderer* renderer){//Better redo this. In p
     SDL_Rect rectOfSurfaces;
     std::vector<SDL_Surface*> textSurfaces = Graphics::createSurfacesFromString(m_textDisplayed, m_currentTextColor(), renderer, &rectOfSurfaces);    
     if(rectOfSurfaces.w == 0 || rectOfSurfaces.h == 0)
-        error = ErrorCode::INVALID_RECT;
+        return ErrorCode::INVALID_STRING_SURFACE;
     if(rectOfSurfaces.w > m_width || rectOfSurfaces.h > m_height)
         error = ErrorCode::TOO_BIG_RECT;
     //Fill the background

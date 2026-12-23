@@ -25,6 +25,7 @@ public:
     void m_setStandardScaleSetDataRecipe(std::unique_ptr<ScaleSet::ScaleSetDataRecipe> recipe){m_standardScaleSetDataRecipe = std::move(recipe);} //This sets the standard scale set data recipe to be used for creating scale sets.
     void m_setStandardExplainableSetDataRecipe(std::unique_ptr<ExplainableSet::ExplainableSetDataRecipe> recipe){m_standardExplainableSetDataRecipe = std::move(recipe);} //This sets the standard explainable set data recipe to be used for creating explainable sets.
     std::vector<ObjectData::ExplainableSetValue> m_createCorrectValuesVector(const ExplainableSet::ExplainableSetDataRecipe* recipe); //This creates a vector of correct values based on the explainable set data recipe. The recipe must not be null, otherwise an exception will be thrown. The output of this function will be in ascending order.
+    RandomWordRetriever* m_RandomWordRetriever() const { return m_randomWordRetriever; } //Returns the current RandomWordRetriever instance being used.
 
 };
 

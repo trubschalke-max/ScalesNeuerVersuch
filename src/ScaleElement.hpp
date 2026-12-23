@@ -20,11 +20,13 @@ private:
     ObjectData::Activeness m_figureOutActiveness(ObjectData::ScaleValue whatFor);
     ErrorCode m_handleScaleValueSuggestion(ObjectData::ScaleValue selectedValue); //This is a private function which assumes validity, and directs to Scale::m_select(), Scale::m_commit() or Scale::m_undo() if SCALE_COMMIT or SCALE_UNDO is selected. (Which do, in general, NOT equate to SCALE_STANDARD_COMMIT or SCALE_STANDARD_UNDO.) It does not refresh the buttons' activeness.
     bool m_isForExplainingPlayer;
+
+    ErrorCode m_handleScaleDataSuggestion(const ObjectData::ScaleData& newData); //This is a private function which assumes validity, and replaces the entire scale with the new data. It does not refresh the buttons' activeness, but the displaying supporter should be notified to perform a full refresh.
 protected:
     bool m_showHoveredState() override;
 
 public:
-    ScaleElement(ObjectData::PlayerID playerID, int x, int y, Scale* scale, bool isForExplainingPlayer, Layer layer = Layer::DEFAULT_LAYER);
+    ScaleElement(ObjectData::PlayerID playerID, int x, int y, Scale* scale, Layer layer = Layer::DEFAULT_LAYER, HandlingMode handlingMode = HandlingMode::DISPLAY | HandlingMode::DRAW);
     virtual ~ScaleElement();
 
     
@@ -34,6 +36,7 @@ public:
     ErrorCode m_refreshButtonsActiveness() override;
     virtual ErrorCode m_putIntoEffect(const Suggestor::Suggestion& suggestion);
     bool m_isRelevant(const Suggestor::Suggestion& suggestion) override;
+    ObjectData::VersionNumber m_versionOfData() const override; //Returns the version number of the associated scale's data.
 
     friend class ScaleElementDisplayingSupporter;
     friend class ScaleElementSuggestor;

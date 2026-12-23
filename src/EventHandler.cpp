@@ -2,6 +2,7 @@
 #include "myExceptions.hpp"
 #include "EventPoller.hpp"
 #include <iostream>
+#include "sdltypes.h"
 
 typedef EventHandler::HandlingClass HC;
 
@@ -15,12 +16,14 @@ bool EventHandler::m_isQuit(const SDL_Event& event){
 }
 
 ErrorCode EventHandler::m_enter(){
-    ErrorCode whatToReturn = ErrorCode::OK;
-    if(m_whatToDraw){
-        checkForError(m_whatToDraw->m_draw(), whatToReturn);
-        checkForError(m_whatToDraw->m_renderPresent(), whatToReturn);
-    }
-    return whatToReturn;
+    ErrorCode error = ErrorCode::OK;
+    if(!m_whatToDraw)
+        return ErrorCode::NULL_DRAWING_IN_EVENT_HANDLER;
+    ErrorHandling::checkForErrorStandardHierarchy(m_interpretDrawingError(m_whatToDraw->m_draw()), error);
+    ErrorHandling::checkForErrorStandardHierarchy(m_interpretDrawingError(m_whatToDraw->m_renderPresent()), error);
+    if(error == ErrorCode::IGNORE_THIS)
+        return ErrorCode::OK;
+    return error;
 }
 
 ErrorCode EventHandler::m_eventLoop(){
@@ -31,46 +34,49 @@ try{
     SDL_Event& event = outerEvent.event;
     bool quit = false;
     while(!quit){
-        checkForError(m_eventPoller->m_pollEvent(outerEvent), error); 
+        checkForError(m_eventPoller->m_pollEvent(outerEvent), error);
+        if(error == ErrorCode::NOTHING_HAPPENED)
+            continue;
         if(error != ErrorCode::OK)
             return error;
-        if(error == ErrorCode::OK){//This equates to the event being nonempty
-            if(m_isQuit(event)){
-                throw SDLQuitException();
-            }
-            HandlingClass diagnosis = m_classify(event);
-            switch(diagnosis){
-                case IRRELEVANT: break;
-                case HC_QUIT_SDL: throw SDLQuitException();
-                case HC_QUIT_LOOP: quit = true; 
-                break;
-                default:{
-                     HandlingResult result = HandlingResult::NO_RESULT_YET;
-                    result = m_handleRelevantEvent(outerEvent, diagnosis);
-                    ErrorHandling::checkForErrorStandardHierarchy(m_handleResult(result), error);
-                    if((result & HandlingResult::FAILURE) != HandlingResult::VOID){
-                        std::cerr<<"Something went wrong handling an event"<<std::endl;
-                        throw std::runtime_error("Something went wrong handling an event");
-                    }
-                    if((result & HandlingResult::QUIT_FROM_SDL) != HandlingResult::VOID){
-                        throw SDLQuitException();
-                    }
-                    if((result & HandlingResult::QUIT_LOOP) != HandlingResult::VOID){
-                        quit = true;
-                    }
+        if(m_isQuit(event)){
+            throw SDLQuitException();
+        }
+
+        HandlingClass diagnosis = m_classify(event);
+
+        switch(diagnosis){
+            case IRRELEVANT: break;
+            case HC_QUIT_SDL: throw SDLQuitException();
+            case HC_QUIT_LOOP: quit = true; 
+            break;
+
+            default:{
+                    HandlingResult result = HandlingResult::NO_RESULT_YET;
+                result = m_handleRelevantEvent(outerEvent, diagnosis);
+                ErrorHandling::checkForErrorStandardHierarchy(m_handleResult(result), error);
+                if(containsFlags(result, HandlingResult::FAILURE)){
+                    std::cerr<<"Something went wrong handling an event"<<std::endl;
+                    throw std::runtime_error("Something went wrong handling an event");
+                }
+                
+                if(containsFlags(result, HandlingResult::QUIT_FROM_SDL)){
+                    throw SDLQuitException();
+                }
+                if(containsFlags(result, HandlingResult::QUIT_LOOP)){
+                    quit = true;
                 }
             }
             if(!quit){
                 SDL_Delay(m_delayBetweenIterations); //This reduces energy consumption
             }
         }
-        return error;
     }
-    throw std::runtime_error("Unexpected exit from event loop");
+    return error;
 }
-    catch(SDLQuitException){
-        throw;
-    }
+catch(SDLQuitException){
+    throw;
+}
 }
     
 ErrorCode EventHandler::m_handleResult(EventHandler::HandlingResult result){
@@ -79,8 +85,8 @@ ErrorCode EventHandler::m_handleResult(EventHandler::HandlingResult result){
         if(!m_whatToDraw){
             return ErrorCode::NULL_DRAWING_IN_EVENT_HANDLER;
         }
-        checkForError(m_whatToDraw->m_draw(), error);
-        checkForError(m_whatToDraw->m_renderPresent(), error);
+        checkForError(m_interpretDrawingError(m_whatToDraw->m_draw()), error);
+        checkForError(m_interpretDrawingError(m_whatToDraw->m_renderPresent()), error);
     }
     return error;
 }
@@ -113,3 +119,16 @@ std::string toString(EventHandler::HandlingClass hc){
 }
 std::ostream& operator<<(std::ostream& os, const EventHandler::HandlingClass hc){return os<<toString(hc);}
 
+ErrorCode EventHandler::m_interpretDrawingError(ErrorCode drawingError){
+    switch(m_drawingMustSucceed){
+        case DidntDrawToleranceMode::NO:
+            return drawingError;
+        case DidntDrawToleranceMode::YES:
+            if(drawingError == ErrorCode::SHALL_NOT_DRAW || drawingError == ErrorCode::SDL_RENDERER_NULL){
+                return ErrorCode::IGNORE_THIS;
+            }
+            return drawingError;
+        default:
+            throw std::runtime_error("Unexpected DidntDrawToleranceMode value");
+    }
+}

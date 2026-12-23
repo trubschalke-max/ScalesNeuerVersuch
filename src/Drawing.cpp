@@ -24,8 +24,11 @@ ErrorCode Drawing::m_add(GameObject* newObject){
 
 ErrorCode Drawing::m_draw(){
     ErrorCode whatToReturn = ErrorCode::OK;
-    if(!m_renderer)
-        return ErrorCode::SDL_RENDERER_NULL;
+    if(!m_renderer){
+        if(!containsFlags(m_mode, DrawingObject::ShallNotDrawToleranceMode::TOLERATE_RENDERER_NULL))
+            return ErrorCode::SDL_RENDERER_NULL;
+        else return ErrorCode::OK;
+    }
     for(GameObject* objectToDraw: m_queue){
         checkForError(objectToDraw->m_draw(m_renderer), whatToReturn);
         if(m_mode == DrawingObject::ShallNotDrawToleranceMode::TOLERATE_SHALL_NOT_DRAW && whatToReturn == ErrorCode::SHALL_NOT_DRAW)
@@ -56,20 +59,23 @@ ErrorCode Drawing::m_handleEvent(const DrawingEvent& outerEvent, ErrorList whatC
 }
 
 ErrorCode Drawing::m_renderPresent(){
-    if(!m_renderer)
-        return ErrorCode::SDL_RENDERER_NULL;
+    if(!m_renderer){
+        if(!containsFlags(m_mode, DrawingObject::ShallNotDrawToleranceMode::TOLERATE_RENDERER_NULL))
+            return ErrorCode::SDL_RENDERER_NULL;
+        else return ErrorCode::OK;
+    }
     SDL_RenderPresent(m_renderer);
     return ErrorCode::OK;
 }
 
-const Suggestor::Suggestion* Drawing::m_retrieveSuggestion(){
+OptionalSuggestion Drawing::m_retrieveSuggestion(){
     for(GameObject* object: m_queue){
         const Suggestor::Suggestion& suggestion = object->m_CurrentSuggestion();
         if(!suggestion.m_empty()){
-            return &suggestion;
+            return OptionalSuggestion(suggestion);
         }
     }
-    return nullptr;
+    return std::nullopt;
 }
 
 ErrorCode Drawing::m_remove(GameObject* objectToRemove){
@@ -96,34 +102,30 @@ ErrorCode Drawing::m_handleValidSuggestion(const Suggestor::Suggestion& suggesti
     ErrorCode error = ErrorCode::NOTHING_HAPPENED;
     int okCounter = 0;
     for(GameObject* object: m_queue){
-        ErrorCode rawEC;
-        switch(object->m_HandlingMode()){
-            case GameObject::HandlingMode::SUGGEST:
-            case GameObject::HandlingMode::DISPLAY_AND_APPLY:
-                if(object->m_isRelevant(suggestion))
-                    rawEC = object->m_putIntoEffect(suggestion);
-                else rawEC = object->m_updateDisplaying();
-                break;
-            case GameObject::HandlingMode::DISPLAY_ONLY:
-                rawEC = object->m_updateDisplaying();
-                if(rawEC == ErrorCode::MERELY_VISUAL_IMPLICATIONS || rawEC == ErrorCode::NOTHING_HAPPENED){
-                    rawEC = ErrorCode::NOTHING_HAPPENED;
-                    redraw = true;
-                }
-                break;
-            case GameObject::HandlingMode::DIRECT_HANDLING: //I'm not sure yet what to do then. It should rather not happen.
-                throw std::logic_error("DIRECT_HANDLING mode should not be encountered in m_handleValidSuggestion.");
-            default:
-            throw std::logic_error("Unhandled handling mode encountered in m_handleValidSuggestion.");
-                break;
+        ErrorCode rawEC = ErrorCode::NOTHING_HAPPENED;
+        if(containsFlags(object->m_HandlingMode(), GameObject::HandlingMode::APPLY)){
+            if(object->m_isRelevant(suggestion))
+                rawEC = object->m_putIntoEffect(suggestion);
+            if(rawEC == ErrorCode::OK)
+                redraw = true;
         }
-        if(rawEC == ErrorCode::OK){
-            okCounter++;
-            std::cout<< "Object handled successfully. OkCounter: " << okCounter << std::endl;
+        if(containsFlags(object->m_HandlingMode(), GameObject::HandlingMode::DISPLAY)){
+            ErrorCode updateEC = object->m_updateDisplaying();
+            if(updateEC == ErrorCode::OK) //This can happen, if I make some mistake somewhere. But it shouldn't.
+                updateEC = ErrorCode::MERELY_VISUAL_IMPLICATIONS;
+            rawEC = rawEC == ErrorCode::NOTHING_HAPPENED ? updateEC : rawEC;
+            if(rawEC == ErrorCode::MERELY_VISUAL_IMPLICATIONS){
+                redraw = true;
+                rawEC = ErrorCode::NOTHING_HAPPENED;
+            }
+            if(rawEC == ErrorCode::OK){
+                okCounter++;
+                std::cout<< "Object handled successfully. OkCounter: " << okCounter << std::endl;
+            }
+            ErrorHandling::checkForErrorStandardHierarchy(rawEC, error);
         }
-
-        ErrorHandling::checkForErrorStandardHierarchy(rawEC, error);
     }
+    
     if(error != ErrorCode::NOTHING_HAPPENED && error != ErrorCode::OK)
         return error;
     if(suggestion.applicability != Suggestor::Suggestion::ApplicabilityType::MULTIPLE && suggestion.applicability != Suggestor::Suggestion::ApplicabilityType::ERROR && okCounter > (int) suggestion.applicability){

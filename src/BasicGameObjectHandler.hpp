@@ -13,13 +13,11 @@ protected:
     HandlingResult m_handleRelevantEvent(const DrawingObject::DrawingEvent& event, HandlingClass diagnosis) override; //This will mostly have the game objects make a suggestion.
     virtual HandlingClass m_classify(const SDL_Event& event) override;
     virtual ErrorCode m_enter() override;
-    bool m_expectsSuggestion = false;
 
 public:
     BasicGameObjectHandler(DrawingObject* whatToDraw, EventPoller* eventPoller);//
     virtual ~BasicGameObjectHandler(); 
-    const Suggestor::Suggestion*m_retrieveSuggestion(); //Retrieves the suggestion made by the game objects. The suggestion needs to be unique. 
-    bool m_ExpectsSuggestion() const { return m_expectsSuggestion; }
+    OptionalSuggestion m_retrieveSuggestion(); //Retrieves the suggestion made by the game objects. The suggestion needs to be unique. 
     ErrorCode m_resetSuggestion(); //The main values are OK if there was one; and NOTHING_HAPPENED if there was none.
     ErrorCode m_handleValidSuggestion(const Suggestor::Suggestion& suggestion); //Redirects the suggestion to the drawing.
     ErrorCode m_updateDisplaying();

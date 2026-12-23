@@ -6,7 +6,7 @@ project(scales_Experiment LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # SDL2 finden
 find_package(PkgConfig REQUIRED)
 
@@ -55,9 +55,7 @@ if(BUILD_TESTING)
         googletest
         URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
     )
-
     FetchContent_MakeAvailable(googletest)
-
     file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp"
     )
@@ -73,5 +71,11 @@ if(BUILD_TESTING)
 
     include(GoogleTest)
     gtest_discover_tests(GameTests)
+    get_target_property(
+    GTEST_INCLUDES
+    GTest::gtest
+    INTERFACE_INCLUDE_DIRECTORIES
+)
 
+message(STATUS "GoogleTest includes: ${GTEST_INCLUDES}")
 endif()

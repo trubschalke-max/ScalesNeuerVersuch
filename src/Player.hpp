@@ -25,12 +25,12 @@ public: struct PlayerData{
     int points = 0;
 };
 private: 
-    std::unique_ptr<Suggestor::Suggestion> m_currentSuggestion;
+    Suggestor::Suggestion m_currentSuggestion;
     std::vector<std::unique_ptr<GameObject>> m_associatedObjects; 
     PlayerData m_data;
     std::unique_ptr<PlayerUI> m_playerUI;
 public:
-    Player(ObjectData::PlayerID playerID, const std::string playerName);
+    Player(ObjectData::PlayerID playerID, const std::string playerName, PlayerUI::Mode mode = PlayerUI::Mode::DRAW);
     ~Player();
     const PlayerData& m_Data(){return m_data;}
     Drawing* m_Drawing(){if(m_playerUI) return &m_playerUI->m_associatedDrawing; throw NullPointerException("Player", "m_Drawing()");}

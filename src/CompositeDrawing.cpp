@@ -22,8 +22,6 @@ ErrorCode CompositeDrawing::m_draw(std::vector<int>& playerIDs){
     for(auto& playerID : playerIDs){
         if(m_drawings.find(playerID) == m_drawings.end()){
             checkForErrorStandardHierarchy(ErrorCode::INVALID_DRAWING_ID, error);
-            if(m_mode == DrawingObject::ShallNotDrawToleranceMode::TOLERATE_SHALL_NOT_DRAW)
-                checkForErrorStandardHierarchy(ErrorCode::OK, error);
             std::cerr<< "Invalid drawing ID: " << playerID << std::endl;
         }
         checkForErrorStandardHierarchy(m_drawings[playerID]->m_draw(), error);
@@ -100,14 +98,14 @@ void CompositeDrawing::m_setAcceptsEvents(EventAcceptance ea){
     }
 }
 
-const Suggestor::Suggestion*CompositeDrawing::m_retrieveSuggestion(){
+OptionalSuggestion CompositeDrawing::m_retrieveSuggestion(){
     for(auto& pair : m_drawings){
-        const Suggestor::Suggestion* suggestion = pair.second->m_retrieveSuggestion();
-        if(suggestion != nullptr){
+        OptionalSuggestion suggestion = pair.second->m_retrieveSuggestion();
+        if(suggestion.has_value()){
             return suggestion;
         }
     }
-    return nullptr;
+    return std::nullopt;
 }
 
 ErrorCode CompositeDrawing::m_resetSuggestion(){

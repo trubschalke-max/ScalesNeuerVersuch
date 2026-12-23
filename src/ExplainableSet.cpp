@@ -2,6 +2,8 @@
 #include <sstream>
 #include <iostream>
 #include <algorithm>
+#include "sdltypes.h"
+#include "nlohmann/json_fwd.hpp"
 
 using ObjectData::WordState;
 using ObjectData::ExplainableSetValue;
@@ -9,7 +11,7 @@ using ObjectData::Explainable;
 
 ExplainableSet::ExplainableSet(const std::vector<std::string>& words, std::vector<ExplainableSetValue> correctValues)
 {
-    std::vector<Explainable> tmpExplainables;
+    //transform words into explainables
     m_explainables.reserve(words.size());
     for(int i(0); i < words.size(); ++i){
         auto& word = words[i];
@@ -18,12 +20,16 @@ ExplainableSet::ExplainableSet(const std::vector<std::string>& words, std::vecto
     }
 }
 
+ExplainableSet::ExplainableSet(const std::vector<Explainable>& explainables){
+    m_explainables = explainables;
+}
+
 ExplainableSet::~ExplainableSet()
 {
 
 }
 
-std::vector<ExplainableSetValue> ExplainableSet::m_correctValues(){
+std::vector<ExplainableSetValue> ExplainableSet::m_correctValues() const{
     std::vector<ExplainableSetValue> correctWords;
     for(int i(0); i<m_explainables.size();++i){
         if(m_explainables[i].state == WordState::CORRECT){
@@ -94,6 +100,7 @@ ErrorCode ExplainableSet::m_guess(ExplainableSetValue value){
         }
         return ErrorCode::SUCCESS;
     }
+    throw std::runtime_error("Unexpected exit from m_guess");
 }
 
 bool ExplainableSet::m_contains(ExplainableSetValue value){
@@ -128,4 +135,14 @@ std::string toString(ExplainableSet::Topic topic){
         case ExplainableSet::Topic::CONCEPTS: return "EXSETTopicConcepts";
         default: throw std::invalid_argument("Unsupported exset topic");
     }
+}
+
+bool ExplainableSet::m_coincidesWith(const std::vector<Explainable>& other, WordState irrelevantStates) const{
+    if(other.size() != m_explainables.size())
+        return false;
+    for(int i = 0; i < other.size(); ++i){
+        if(!other[i].coincidesWith(m_explainables[i]))
+            return false;
+    }
+    return true;
 }

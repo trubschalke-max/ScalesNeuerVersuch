@@ -22,7 +22,4 @@ public:
     virtual ErrorCode m_pollEvent(DrawingObject::DrawingEvent& event);
 };
 
-inline EventPoller::PollingMode operator|(EventPoller::PollingMode lhs, EventPoller::PollingMode rhs);
-inline bool operator&(EventPoller::PollingMode lhs, EventPoller::PollingMode rhs);
-inline bool containsFlag(EventPoller::PollingMode value, EventPoller::PollingMode flag);
 #endif

@@ -40,12 +40,10 @@ Suggestor::Suggestor(GameObject* obj): m_associatedObject(obj)
 
 Suggestor::~Suggestor()
 {
-    std::cout << "Suggestor destroyed for associated object: " << m_associatedObject << std::endl;
-
 }
 
 bool Suggestor::Suggestion::m_empty() const //Note that the target is not part of the check, because an empty suggestion, just with a target, makes little sense. The same goes for a playerid.
-{return activeness.get() == nullptr && scaleData.get() == nullptr && explainables.get() == nullptr && scaleSelection.get() == nullptr && pointsIncrease == 0 && selectedWordValue.get() == nullptr && certainlyKnownError == ErrorCode::OK;}
+{return !activeness.has_value() && !scaleData.has_value() && !explainables.has_value() && !scaleSelection.has_value() && pointsIncrease == 0 && !selectedWordValue.has_value() && certainlyKnownError == ErrorCode::OK;}
 
 Suggestor::Suggestion Suggestor::m_suggestFor(const SDL_Event& event){
     if(!m_isRelevantForSuggesting(event)){
@@ -63,15 +61,41 @@ bool Suggestor::m_isRelevantForSuggesting(const SDL_Event& event){
 
 Suggestor::Suggestion Suggestor::m_suggestForRelevantEvent(const SDL_Event& event){
     Suggestion sug;
-    sug.activeness.reset(nullptr);
-    sug.scaleData.reset(nullptr);
+    sug.activeness.reset();
+    sug.scaleData.reset();
     sug.target = ObjectData::GameObjectID(m_associatedObject->m_ID());
-    sug.explainables.reset(nullptr);
-    sug.selectedWordValue.reset(nullptr);
+    sug.explainables.reset();
+    sug.selectedWordValue.reset();
     sug.certainlyKnownError = ErrorCode::OK;
     return sug;
 }
 
 Suggestor::Suggestion::Radicality Suggestor::m_determineRadicality(const SDL_Event& event){
     return m_standardRadicality;
+}
+
+std::string toString (const Suggestor::Suggestion::ApplicabilityType& applicability){
+    switch(applicability){
+        case Suggestor::Suggestion::ApplicabilityType::ONCE:
+            return "ONCE";
+        case Suggestor::Suggestion::ApplicabilityType::MULTIPLE:
+            return "MULTIPLE";
+        case Suggestor::Suggestion::ApplicabilityType::ERROR:
+            return "ERROR";
+        default:
+            return "unknown applicability: " + std::to_string(static_cast<int>(applicability));
+    }
+}
+
+std::string toString (const Suggestor::Suggestion::Radicality& radicality){
+    switch(radicality){
+        case Suggestor::Suggestion::Radicality::NOTHING_AT_ALL:
+            return "NOTHING_AT_ALL";
+        case Suggestor::Suggestion::Radicality::PARTIAL_CHANGE_ONLY:
+            return "PARTIAL_CHANGE_ONLY";
+        case Suggestor::Suggestion::Radicality::FULL_CHANGE:
+            return "FULL_CHANGE";
+        default:
+            return "unknown radicality: " + std::to_string(static_cast<int>(radicality));
+    }
 }

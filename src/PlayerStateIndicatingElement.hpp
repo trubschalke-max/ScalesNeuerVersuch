@@ -12,11 +12,13 @@ class Player;
 
 
 class PlayerStateIndicatingElement: public HoverableCompositeButtonElement
-//This is intended to visually show the player's state. I want to implement a system of points the player can earn by guessing and explaining well. I need buttons for:
+//This element has the purpose to visually show the player's state. There are buttons for:
+//The player's name and nr
 //Which round it is
 //Points the player has earned (in the far future, a right click might open an explanation for the point system)
 //Who's explaining
 //Who's guessing
+//If the scales are committed already
 {
     enum{BUTTON_WIDTH = 300, BUTTON_HEIGHT = 15};
 public:
@@ -50,6 +52,7 @@ public:
     std::map<PlayerStateIndicatingElement::ButtonType, std::string> m_ButtonTexts() const; 
     static HoverableCompositeButtonElement::ColorSet s_standardColors();
     bool m_isRelevant(const Suggestor::Suggestion& suggestion) override;
+    ObjectData::VersionNumber m_versionOfData() const override;
     friend class PlayerStateIndicatingElementDisplayingSupporter;
 };
 

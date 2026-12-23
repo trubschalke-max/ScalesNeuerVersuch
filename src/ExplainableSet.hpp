@@ -7,7 +7,7 @@
 #include "ObjectData.hpp"
 #include "myExceptions.hpp"
 
-class ExplainableSet{
+class ExplainableSet: public ObjectData::Versionable{
 public:
     enum class Topic{PEOPLE, CONCEPTS}; 
     struct ExplainableSetDataRecipe{
@@ -17,10 +17,11 @@ public:
     };
 private:
     std::vector<ObjectData::Explainable> m_explainables;
-    std::vector<ObjectData::ExplainableSetValue> m_correctValues(); 
+    std::vector<ObjectData::ExplainableSetValue> m_correctValues() const; 
 
 public:
     ExplainableSet(const std::vector<std::string>& words, std::vector<ObjectData::ExplainableSetValue> correctValues);
+    ExplainableSet(const std::vector<ObjectData::Explainable>& explainables);
     virtual ~ExplainableSet();
 
     ObjectData::ExplainableSetValue m_correctValue(); //This function returns the first correct value, or EXSET_NONE if there is none. If there are multiple correct values, it will throw a MultipleCorrectWords exception. This function is intended for use in cases where there is only one correct value, and the user is expected to select it.
@@ -30,6 +31,9 @@ public:
     bool m_contains(ObjectData::ExplainableSetValue value);
     bool m_isCorrectlyGuessed(); //This function returns true if the correct value has been guessed, false otherwise.
     int m_numberOfGuesses(); //This function returns the number of guesses made so far.
+    bool m_coincidesWith(const std::vector<ObjectData::Explainable>& other, ObjectData::WordState irrelevantStates = ObjectData::WordState::ZERO) const; //This function checks if the current set of explainables coincides with another set, ignoring the specified irrelevant states. It returns true if they coincide, false otherwise. It does not take into account the version number.
+
+    friend nlohmann::json to_json(const ExplainableSet& explainableSet); //Returns a json representation of the current explainable set.
 };
 
 struct MultipleCorrectWords: public std::exception{
@@ -37,6 +41,9 @@ struct MultipleCorrectWords: public std::exception{
     std::vector<ObjectData::ExplainableSetValue> m_correctWords;
 };
 
+nlohmann::json to_json(const ExplainableSet& explainableSet); //Returns a json representation of the current explainable set.
+nlohmann::json to_json(const ObjectData::Explainable& explainable); //Returns a json representation of the current explainable.
+nlohmann::json to_json(const ExplainableSet::Topic& topic); //Returns a json representation of the current explainable set topic.
 std::string toString(ExplainableSet::Topic topic); //The standard string representation for ExplainableSet topics. Normally, this will return a string like "EXSETTopicPeople" or "EXSETTopicConcepts".
 
 

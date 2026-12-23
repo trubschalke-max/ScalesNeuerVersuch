@@ -17,12 +17,15 @@ public:
     enum class HandlingResult{
         VOID = 0, GO_ON = 32, REDRAW = 1, QUIT_FROM_SDL = 2, QUIT_LOOP = 4, NO_RESULT_YET = 8, FAILURE = 16, QUIT_AND_REDRAW = QUIT_LOOP | REDRAW
     };
+    enum class DidntDrawToleranceMode{NO, YES};
     
     protected:
     EventPoller* m_eventPoller;
     DrawingObject* m_whatToDraw;
     Uint32 m_delayBetweenIterations = 10;
+    DidntDrawToleranceMode m_drawingMustSucceed = DidntDrawToleranceMode::YES;
     
+    virtual ErrorCode m_interpretDrawingError(ErrorCode drawingError);
     virtual HandlingResult m_handleRelevantEvent(const DrawingObject::DrawingEvent& event, HandlingClass diagnosis) = 0;
     virtual HandlingClass m_classify(const SDL_Event& event); //For preprocessing. The default behavior is to mark everything as unspecified.
     virtual bool m_isQuit(const SDL_Event& event); //only to filter the most obvious of quits
@@ -33,6 +36,8 @@ public:
     EventHandler(DrawingObject* whatToDraw, EventPoller* eventPoller);
     EventHandler() = delete;
     virtual ~EventHandler();
+    inline const DidntDrawToleranceMode m_DrawingMustSucceed(){return m_drawingMustSucceed;}
+    void m_setDrawingMustSucceed(DidntDrawToleranceMode drawingMustSucceed){m_drawingMustSucceed = drawingMustSucceed;}
     
     ErrorCode m_eventLoop();
     
@@ -53,11 +58,5 @@ public:
     const char* what(){std::string whatToReturn; whatToReturn = "Invalid handling Class: "+eh->m_classDescription()+" for "+toString(hc); return whatToReturn.c_str();}
 };
 
-inline EventHandler::HandlingResult operator&(EventHandler::HandlingResult lhs, EventHandler::HandlingResult rhs){
-    return static_cast<EventHandler::HandlingResult>(static_cast<int>(lhs) & static_cast<int>(rhs));
-}
-inline EventHandler::HandlingResult operator|(EventHandler::HandlingResult lhs, EventHandler::HandlingResult rhs){
-    return static_cast<EventHandler::HandlingResult>(static_cast<int>(lhs) | static_cast<int>(rhs));
-}
 
 #endif
